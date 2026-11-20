@@ -1,0 +1,121 @@
+@page "/login"
+@using Microsoft.AspNetCore.Identity
+@using WorldExplorer.Data
+@using System.ComponentModel.DataAnnotations
+@inject SignInManager<ApplicationUser> SignInManager
+@inject NavigationManager Navigation
+@inject ILogger<Login> Logger
+
+<PageTitle>Connexion - World Explorer</PageTitle>
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>🌍 Bon retour !</h1>
+            <p>Connecte-toi pour continuer ton aventure.</p>
+        </div>
+
+        <EditForm Model="@Input" OnValidSubmit="HandleLogin" FormName="login">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="alert alert-danger" />
+
+            @if (!string.IsNullOrEmpty(_errorMessage))
+            {
+                <div class="alert alert-danger">@_errorMessage</div>
+            }
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Nom d'utilisateur</label>
+                <InputText @bind-Value="Input.UserName"
+                           class="form-control form-control-lg"
+                           autocomplete="username"
+                           placeholder="Ton nom d'utilisateur" />
+                <ValidationMessage For="@(() => Input.UserName)" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Mot de passe</label>
+                <div class="password-wrapper">
+                    <InputText @bind-Value="Input.Password"
+                               type="@(_showPassword ? "text" : "password")"
+                               class="form-control form-control-lg"
+                               autocomplete="current-password"
+                               placeholder="Ton mot de passe" />
+                    <button type="button" class="toggle-password"
+                            @onclick="() => _showPassword = !_showPassword" tabindex="-1">
+                        @(_showPassword ? "🙈" : "👁️")
+                    </button>
+                </div>
+                <ValidationMessage For="@(() => Input.Password)" />
+            </div>
+
+            <div class="form-check mb-3">
+                <InputCheckbox @bind-Value="Input.RememberMe" class="form-check-input" id="rememberMe" />
+                <label class="form-check-label" for="rememberMe">Se souvenir de moi</label>
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary btn-lg w-100 fw-bold rounded-pill"
+                    disabled="@_isSubmitting">
+                @if (_isSubmitting)
+                {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                }
+                Se connecter
+            </button>
+
+            <p class="text-center mt-3 mb-0">
+                Pas encore de compte ? <a href="/signup" class="fw-bold">Créer mon aventure</a>
+            </p>
+        </EditForm>
+    </div>
+
+    <div class="auth-decoration">
+        <div class="floating-emoji" style="top: 10%; left: 15%;">🌍</div>
+        <div class="floating-emoji" style="top: 25%; right: 10%;">🗺️</div>
+        <div class="floating-emoji" style="bottom: 20%; left: 10%;">✈️</div>
+        <div class="floating-emoji" style="bottom: 10%; right: 20%;">🧭</div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+
+    private InputModel Input { get; set; } = new();
+    private string? _errorMessage;
+    private bool _isSubmitting;
+    private bool _showPassword;
+
+    private async Task HandleLogin()
+    {
+        _isSubmitting = true;
+        _errorMessage = null;
+
+        var result = await SignInManager.PasswordSignInAsync(
+            Input.UserName, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+
+        if (result.Succeeded)
+        {
+            Logger.LogInformation("Utilisateur {UserName} connecté", Input.UserName);
+            var redirect = string.IsNullOrEmpty(ReturnUrl) ? "/" : ReturnUrl;
+            Navigation.NavigateTo(redirect, forceLoad: true);
+        }
+        else
+        {
+            _errorMessage = "Nom d'utilisateur ou mot de passe incorrect.";
+            _isSubmitting = false;
+        }
+    }
+
+    public class InputModel
+    {
+        [Required(ErrorMessage = "Le nom d'utilisateur est requis.")]
+        public string UserName { get; set; } = "";
+
+        [Required(ErrorMessage = "Le mot de passe est requis.")]
+        public string Password { get; set; } = "";
+
+        public bool RememberMe { get; set; } = true;
+    }
+}

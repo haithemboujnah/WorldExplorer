@@ -1,0 +1,257 @@
+@page "/signup"
+@using Microsoft.AspNetCore.Identity
+@using WorldExplorer.Data
+@using System.ComponentModel.DataAnnotations
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+@inject NavigationManager Navigation
+@inject ILogger<SignUp> Logger
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Inscription - World Explorer</PageTitle>
+
+<div class="auth-container">
+    <div class="auth-card auth-card-wide">
+        <div class="auth-header">
+            <h1>🌍 Rejoins World Explorer !</h1>
+            <p>Crée ton aventurier et choisis ton pays de départ.</p>
+        </div>
+
+        <EditForm Model="@Input" OnValidSubmit="HandleSignUp" FormName="signup">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="alert alert-danger" />
+
+            @if (!string.IsNullOrEmpty(_errorMessage))
+            {
+                <div class="alert alert-danger">@_errorMessage</div>
+            }
+
+            <!-- Étape 1 : Identité -->
+            <div class="form-section">
+                <h3 class="section-title">👤 Ton identité</h3>
+                <div class="row g-3">
+                    <div class="col-md-7">
+                        <label class="form-label fw-bold">Ton prénom</label>
+                        <InputText @bind-Value="Input.DisplayName"
+                                   class="form-control form-control-lg"
+                                   placeholder="Ex. Lina" />
+                        <ValidationMessage For="@(() => Input.DisplayName)" />
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-bold">Ton âge</label>
+                        <InputNumber @bind-Value="Input.Age"
+                                     class="form-control form-control-lg"
+                                     min="6" max="10" />
+                        <ValidationMessage For="@(() => Input.Age)" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Étape 2 : Avatar -->
+            <div class="form-section">
+                <h3 class="section-title">🎭 Choisis ton avatar</h3>
+                <div class="avatar-grid">
+                    @foreach (var avatar in Avatars)
+                    {
+                        <div class="avatar-choice @(Input.AvatarId == avatar ? "selected" : "")"
+                             @onclick="() => SelectAvatar(avatar)">
+                            <div class="avatar-emoji">@GetEmoji(avatar)</div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Étape 3 : Pays d'origine -->
+            <div class="form-section">
+                <h3 class="section-title">🗺️ Ton pays de départ</h3>
+                <label class="form-label fw-bold">D'où viens-tu ?</label>
+                <InputSelect @bind-Value="Input.HomeCountryCode" class="form-select form-select-lg">
+                    <option value="">-- Choisis ton pays --</option>
+                    @foreach (var c in Countries)
+                    {
+                        <option value="@c.Code">@c.Flag @c.Name</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="@(() => Input.HomeCountryCode)" />
+            </div>
+
+            <!-- Étape 4 : Identifiants -->
+            <div class="form-section">
+                <h3 class="section-title">🔐 Tes identifiants</h3>
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold">Nom d'utilisateur</label>
+                        <InputText @bind-Value="Input.UserName"
+                                   class="form-control form-control-lg"
+                                   autocomplete="username"
+                                   placeholder="Ex. lina_explorer" />
+                        <ValidationMessage For="@(() => Input.UserName)" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Mot de passe</label>
+                        <InputText @bind-Value="Input.Password"
+                                   type="password"
+                                   class="form-control form-control-lg"
+                                   autocomplete="new-password" />
+                        <ValidationMessage For="@(() => Input.Password)" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Confirmer</label>
+                        <InputText @bind-Value="Input.ConfirmPassword"
+                                   type="password"
+                                   class="form-control form-control-lg"
+                                   autocomplete="new-password" />
+                        <ValidationMessage For="@(() => Input.ConfirmPassword)" />
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit"
+                    class="btn btn-warning btn-lg w-100 fw-bold rounded-pill"
+                    disabled="@_isSubmitting">
+                @if (_isSubmitting)
+                {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                }
+                🚀 Commencer l'aventure
+            </button>
+
+            <p class="text-center mt-3 mb-0">
+                Déjà un compte ? <a href="/login" class="fw-bold">Se connecter</a>
+            </p>
+        </EditForm>
+    </div>
+
+    <div class="auth-decoration">
+        <div class="floating-emoji" style="top: 10%; left: 15%;">🌍</div>
+        <div class="floating-emoji" style="top: 25%; right: 10%;">🗺️</div>
+        <div class="floating-emoji" style="bottom: 20%; left: 10%;">✈️</div>
+        <div class="floating-emoji" style="bottom: 10%; right: 20%;">🧭</div>
+    </div>
+</div>
+
+@code {
+    private InputModel Input { get; set; } = new();
+    private string? _errorMessage;
+    private bool _isSubmitting;
+
+    private static readonly string[] Avatars =
+        { "avatar1", "avatar2", "avatar3", "avatar4", "avatar5", "avatar6", "avatar7", "avatar8" };
+
+    private static readonly (string Code, string Name, string Flag)[] Countries = new[]
+    {
+        ("TN", "Tunisie", "🇹🇳"),
+        ("FR", "France", "🇫🇷"),
+        ("MA", "Maroc", "🇲🇦"),
+        ("DZ", "Algérie", "🇩🇿"),
+        ("EG", "Égypte", "🇪🇬"),
+        ("SN", "Sénégal", "🇸🇳"),
+        ("CA", "Canada", "🇨🇦"),
+        ("BE", "Belgique", "🇧🇪"),
+        ("CH", "Suisse", "🇨🇭"),
+        ("ES", "Espagne", "🇪🇸"),
+        ("IT", "Italie", "🇮🇹"),
+        ("DE", "Allemagne", "🇩🇪"),
+        ("GB", "Royaume-Uni", "🇬🇧"),
+        ("US", "États-Unis", "🇺🇸"),
+        ("BR", "Brésil", "🇧🇷"),
+        ("JP", "Japon", "🇯🇵"),
+        ("CN", "Chine", "🇨🇳"),
+        ("IN", "Inde", "🇮🇳"),
+        ("AU", "Australie", "🇦🇺"),
+        ("MX", "Mexique", "🇲🇽"),
+    };
+
+    private static string GetEmoji(string avatar) => avatar switch
+    {
+        "avatar1" => "🦁",
+        "avatar2" => "🐼",
+        "avatar3" => "🦊",
+        "avatar4" => "🐸",
+        "avatar5" => "🦉",
+        "avatar6" => "🐯",
+        "avatar7" => "🐨",
+        "avatar8" => "🐵",
+        _ => "🐾"
+    };
+
+    private void SelectAvatar(string avatar)
+    {
+        Input.AvatarId = avatar;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        if (authState.User.Identity?.IsAuthenticated == true)
+            Navigation.NavigateTo("/");
+    }
+
+    private async Task HandleSignUp()
+    {
+        _isSubmitting = true;
+        _errorMessage = null;
+
+        var user = new ApplicationUser
+        {
+            UserName = Input.UserName,
+            DisplayName = Input.DisplayName,
+            Age = Input.Age,
+            AvatarId = Input.AvatarId,
+            HomeCountryCode = Input.HomeCountryCode,
+            EmailConfirmed = true
+        };
+
+        var result = await UserManager.CreateAsync(user, Input.Password);
+
+        if (result.Succeeded)
+        {
+            Logger.LogInformation("Nouvel utilisateur créé : {UserName}", user.UserName);
+            await SignInManager.SignInAsync(user, isPersistent: true);
+            Navigation.NavigateTo("/", forceLoad: true);
+        }
+        else
+        {
+            _errorMessage = string.Join(" ",
+                result.Errors.Select(e => TranslateError(e.Code, e.Description)));
+            _isSubmitting = false;
+        }
+    }
+
+    private static string TranslateError(string code, string fallback) => code switch
+    {
+        "DuplicateUserName" => "Ce nom d'utilisateur est déjà pris.",
+        "PasswordTooShort" => "Le mot de passe doit contenir au moins 6 caractères.",
+        "InvalidUserName" => "Nom d'utilisateur invalide (lettres et chiffres uniquement).",
+        _ => fallback
+    };
+
+    public class InputModel
+    {
+        [Required(ErrorMessage = "Ton prénom est requis.")]
+        [StringLength(30, MinimumLength = 2, ErrorMessage = "Entre 2 et 30 caractères.")]
+        public string DisplayName { get; set; } = "";
+
+        [Required(ErrorMessage = "Ton âge est requis.")]
+        [Range(6, 10, ErrorMessage = "L'âge doit être entre 6 et 10 ans.")]
+        public int Age { get; set; } = 7;
+
+        [Required]
+        public string AvatarId { get; set; } = "avatar1";
+
+        [Required(ErrorMessage = "Choisis ton pays de départ.")]
+        public string HomeCountryCode { get; set; } = "";
+
+        [Required(ErrorMessage = "Le nom d'utilisateur est requis.")]
+        [StringLength(30, MinimumLength = 3)]
+        [RegularExpression(@"^[a-zA-Z0-9_]+$", ErrorMessage = "Lettres, chiffres et _ uniquement.")]
+        public string UserName { get; set; } = "";
+
+        [Required(ErrorMessage = "Le mot de passe est requis.")]
+        [MinLength(6, ErrorMessage = "Au moins 6 caractères.")]
+        public string Password { get; set; } = "";
+
+        [Compare(nameof(Password), ErrorMessage = "Les mots de passe ne correspondent pas.")]
+        public string ConfirmPassword { get; set; } = "";
+    }
+}

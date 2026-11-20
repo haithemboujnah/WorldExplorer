@@ -1,0 +1,50 @@
+﻿@page "/"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
+@using WorldExplorer.Data
+@attribute [Authorize]
+@inject AuthenticationStateProvider AuthStateProvider
+@inject UserManager<ApplicationUser> UserManager
+
+<PageTitle>Accueil - World Explorer</PageTitle>
+
+<AuthorizeView>
+    <Authorized>
+        <div class="home-container">
+            <h1>🌍 Bienvenue, @context.User.Identity?.Name !</h1>
+            <p>Ton aventure commence ici…</p>
+            <p><em>La carte du monde arrive bientôt 🚧</em></p>
+
+            <form method="post" action="/account/logout">
+                <AntiforgeryToken />
+                <button type="submit" class="btn btn-outline-danger rounded-pill">
+                    🚪 Se déconnecter
+                </button>
+            </form>
+        </div>
+    </Authorized>
+</AuthorizeView>
+
+<style>
+    .home-container {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 2rem;
+        background: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 100%);
+    }
+
+        .home-container h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #2c3e50;
+        }
+
+        .home-container p {
+            color: #6b7a90;
+            font-size: 1.1rem;
+        }
+</style>

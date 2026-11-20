@@ -1,0 +1,6 @@
+@WorldExplorer_HostAddress = http://localhost:5093
+
+GET {{WorldExplorer_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
