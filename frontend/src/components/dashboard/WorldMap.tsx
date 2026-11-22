@@ -1,0 +1,587 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  Popup,
+  Circle,
+  GeoJSON,
+  useMap,
+} from 'react-leaflet';
+import L from 'leaflet';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Crosshair,
+  ZoomIn,
+  ZoomOut,
+  Lock,
+  Palette,
+  Landmark,
+  Globe2,
+  Star,
+} from 'lucide-react';
+import type { Feature, FeatureCollection, Geometry } from 'geojson';
+import type { UnlockedCountry, ExplorationEdge } from '../../types/dashboard';   // ✅ AJOUT ExplorationEdge
+import { getContinentColor } from '../../utils/continentColors';
+import { loadWorldGeoJson } from '../../utils/loadGeoJson';
+
+// Fix icônes Leaflet avec Vite
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+import ExplorationEdges from './ExplorationEdges';
+
+delete (L.Icon.Default.prototype as any)._getIconUrl;
+
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+});
+
+interface Props {
+  countries: UnlockedCountry[];
+  onCountryClick: (country: UnlockedCountry) => void;
+  explorationEdges?: ExplorationEdge[];
+}
+
+export default function WorldMap({
+  countries,
+  onCountryClick,
+  explorationEdges = [],
+}: Props) {
+  const [geoData, setGeoData] = useState<FeatureCollection | null>(null);
+  const [hoveredCode, setHoveredCode] = useState<string | null>(null);
+
+  // ================= FILTRAGE =================
+
+  const unlockedCountries = useMemo(
+    () => countries.filter((c) => c.isUnlocked),
+    [countries]
+  );
+
+  const lockedCountries = useMemo(
+    () => countries.filter((c) => !c.isUnlocked),
+    [countries]
+  );
+
+  const unlockedCount = unlockedCountries.length;
+
+  // Map ISO → Country
+  const allByCode = useMemo(() => {
+    const map = new Map<string, UnlockedCountry>();
+    countries.forEach((c) => {
+      map.set(c.code.toUpperCase(), c);
+    });
+    return map;
+  }, [countries]);
+
+  // Centre de la carte
+  const center: [number, number] = useMemo(() => {
+    const origin = countries.find((c) => c.isOrigin);
+    if (origin?.latitude != null && origin?.longitude != null) {
+      return [origin.latitude, origin.longitude];
+    }
+    return [20, 0];
+  }, [countries]);
+
+  // ================= GEOJSON =================
+
+  useEffect(() => {
+    let active = true;
+    loadWorldGeoJson()
+      .then((data) => {
+        if (active) setGeoData(data);
+      })
+      .catch((err) => {
+        console.error('GeoJSON load error:', err);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleCountryClick = (country: UnlockedCountry) => {
+    onCountryClick(country);
+  };
+
+  // ================= STYLE DES PAYS =================
+
+  const countryStyle = (
+    feature?: Feature<Geometry, any>
+  ): L.PathOptions => {
+    const code = feature?.properties?.ISO_A3?.toUpperCase();
+    const country = code ? allByCode.get(code) : null;
+
+    const isUnlocked = country?.isUnlocked ?? false;
+    const isOrigin = country?.isOrigin ?? false;
+    const isHovered = code === hoveredCode;
+
+    // Pays verrouillé ou inconnu
+    if (!country || !isUnlocked) {
+      return {
+        fillColor: '#94a3b8',
+        fillOpacity: isHovered ? 0.2 : 0.08,
+        color: '#64748b',
+        weight: isHovered ? 1.5 : 0.7,
+        opacity: 0.6,
+      };
+    }
+
+    const colors = getContinentColor(country.continentName);
+
+    // Pays d'origine
+    if (isOrigin) {
+      return {
+        fillColor: '#F59E0B',
+        fillOpacity: isHovered ? 0.85 : 0.65,
+        color: '#FCD34D',
+        weight: isHovered ? 3 : 2,
+        opacity: 1,
+      };
+    }
+
+    // Pays débloqué
+    return {
+      fillColor: colors.base,
+      fillOpacity: isHovered ? 0.8 : 0.6,
+      color: colors.hover,
+      weight: isHovered ? 3 : 1.5,
+      opacity: 1,
+    };
+  };
+
+  // Key stable : pas de dépendance au survol
+  const geoJsonKey = useMemo(
+    () =>
+      countries
+        .map((c) => `${c.code}-${c.isUnlocked}`)
+        .sort()
+        .join('|'),
+    [countries]
+  );
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.6 }}
+      className="relative rounded-3xl overflow-hidden border border-slate-800 shadow-2xl shadow-indigo-500/10 bg-slate-900"
+      style={{ height: '600px' }}
+    >
+      <MapContainer
+        center={center}
+        zoom={3}
+        minZoom={2}
+        maxZoom={8}
+        scrollWheelZoom={true}
+        zoomControl={false}
+        attributionControl={true}
+        style={{
+          height: '100%',
+          width: '100%',
+          background: '#0f172a',
+        }}
+      >
+        {/* ================= MAP TILES ================= */}
+
+        <TileLayer
+          url={`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${import.meta.env.VITE_CARTO_KEY}`}
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        />
+
+        {/* ================= GEOJSON POLYGONES ================= */}
+
+        {geoData && (
+          <GeoJSON
+            key={geoJsonKey}
+            data={geoData}
+            style={countryStyle}
+            onEachFeature={(feature, layer) => {
+              const code = feature.properties?.ISO_A3?.toUpperCase();
+              if (!code) return;
+
+              const country = allByCode.get(code);
+              const name = feature.properties?.NAME ?? 'Inconnu';
+
+              layer.bindTooltip(
+                country?.isUnlocked
+                  ? `
+                    <div style="text-align:center;padding:4px 8px;">
+                      <span style="font-size:20px;">${country.flagUrl}</span>
+                      <div style="font-weight:700;margin-top:2px;">${country.name}</div>
+                      ${
+                        country.isOrigin
+                          ? '<div style="color:#F59E0B;font-size:11px;">★ Pays d’origine</div>'
+                          : ''
+                      }
+                    </div>
+                  `
+                  : `
+                    <div style="text-align:center;padding:4px 8px;">
+                      <div style="font-weight:600;">${name}</div>
+                      <div style="font-size:10px;color:#94a3b8;">Pays à explorer</div>
+                    </div>
+                  `,
+                {
+                  permanent: false,
+                  direction: 'top',
+                  className: 'custom-tooltip',
+                  offset: [0, -5],
+                }
+              );
+
+              layer.on({
+                mouseover: (e) => {
+                  setHoveredCode(code);
+                  e.target.setStyle({
+                    weight: 3,
+                    fillOpacity: country?.isUnlocked ? 0.75 : 0.2,
+                  });
+                  e.target.bringToFront();
+                },
+                mouseout: (e) => {
+                  setHoveredCode(null);
+                  e.target.setStyle(countryStyle(feature));
+                },
+                click: () => {
+                  if (country) handleCountryClick(country);
+                },
+              });
+            }}
+          />
+        )}
+
+        {/* ================= LIGNES D'EXPLORATION ================= */}
+        {/* ✅ AJOUT : doit être APRÈS le GeoJSON et AVANT les markers */}
+        {explorationEdges.length > 0 && (
+          <ExplorationEdges
+            edges={explorationEdges}
+            countries={countries}
+          />
+        )}
+
+        {/* ================= PAYS DÉBLOQUÉS ================= */}
+
+        {unlockedCountries.map((c) => {
+          if (c.latitude == null || c.longitude == null) return null;
+
+          const colors = getContinentColor(c.continentName);
+          const isOrigin = c.isOrigin;
+
+          return (
+            <div key={`unlocked-${c.id}`}>
+              <Circle
+                center={[c.latitude, c.longitude]}
+                radius={isOrigin ? 350000 : 200000}
+                pathOptions={{
+                  color: isOrigin ? '#F59E0B' : colors.base,
+                  fillColor: isOrigin ? '#F59E0B' : colors.base,
+                  fillOpacity: 0.08,
+                  weight: 0,
+                  className: 'pulse-circle',
+                }}
+              />
+
+              <Circle
+                center={[c.latitude, c.longitude]}
+                radius={isOrigin ? 180000 : 100000}
+                pathOptions={{
+                  color: isOrigin ? '#FBBF24' : colors.hover,
+                  fillColor: isOrigin ? '#FBBF24' : colors.hover,
+                  fillOpacity: 0.15,
+                  weight: 1,
+                  opacity: 0.4,
+                }}
+              />
+
+              <Marker
+                position={[c.latitude, c.longitude]}
+                icon={L.divIcon({
+                  className: 'custom-marker',
+                  html: `
+                    <div
+                      class="marker-wrapper ${isOrigin ? 'origin' : ''}"
+                      style="
+                        --marker-color: ${colors.base};
+                        --marker-glow: ${colors.glow};
+                      "
+                    >
+                      <span class="marker-emoji">${c.flagUrl || ''}</span>
+                    </div>
+                  `,
+                  iconSize: [44, 44],
+                  iconAnchor: [22, 44],
+                })}
+                eventHandlers={{
+                  click: () => handleCountryClick(c),
+                  mouseover: (e) => e.target.setZIndexOffset(1000),
+                  mouseout: (e) => e.target.setZIndexOffset(0),
+                }}
+              >
+                <Popup className="custom-popup">
+                  <div className="text-center p-1">
+                    <p className="text-3xl mb-1">{c.flagUrl}</p>
+                    <p className="font-bold text-slate-900 text-base">
+                      {c.name}
+                    </p>
+                    {c.capital && (
+                      <p className="text-xs text-slate-600 flex items-center justify-center gap-1">
+                        <Landmark size={13} />
+                        {c.capital}
+                      </p>
+                    )}
+                    <p className="text-xs text-slate-500 mt-1 flex items-center justify-center gap-1">
+                      <Globe2 size={13} />
+                      {c.continentName}
+                    </p>
+                    {isOrigin && (
+                      <p className="text-xs text-amber-600 font-bold mt-1 flex items-center justify-center gap-1">
+                        <Star size={13} />
+                        Ton pays d'origine
+                      </p>
+                    )}
+                    <p className="text-xs text-cyan-600 font-semibold mt-2">
+                      Clique pour ouvrir
+                    </p>
+                  </div>
+                </Popup>
+              </Marker>
+            </div>
+          );
+        })}
+
+        {/* ================= PAYS VERROUILLÉS ================= */}
+
+        {lockedCountries.map((c) => {
+          if (c.latitude == null || c.longitude == null) return null;
+
+          return (
+            <Marker
+              key={`locked-${c.id}`}
+              position={[c.latitude, c.longitude]}
+              icon={L.divIcon({
+                className: 'custom-marker',
+                html: `
+                  <div class="marker-wrapper locked">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="3" y="11" width="18" height="11" rx="2"/>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                  </div>
+                `,
+                iconSize: [34, 34],
+                iconAnchor: [17, 34],
+              })}
+              eventHandlers={{
+                click: () => handleCountryClick(c),
+                mouseover: (e) => e.target.setZIndexOffset(1000),
+                mouseout: (e) => e.target.setZIndexOffset(0),
+              }}
+            >
+              <Popup className="custom-popup">
+                <div className="text-center p-1">
+                  <Lock size={24} className="mx-auto mb-2 text-slate-500" />
+                  <p className="font-bold text-slate-900 text-base">{c.name}</p>
+                  <p className="text-xs text-slate-500">{c.continentName}</p>
+                  <p className="text-xs text-amber-600 font-semibold mt-2">
+                    Clique pour débloquer
+                  </p>
+                </div>
+              </Popup>
+            </Marker>
+          );
+        })}
+
+        <MapControls center={center} />
+      </MapContainer>
+
+      {/* ================= LÉGENDE ================= */}
+
+      <motion.div
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: 0.5 }}
+        className="absolute bottom-4 left-4 z-[400] bg-slate-900/95 backdrop-blur-md border border-slate-700/70 rounded-2xl p-3 text-xs shadow-xl max-w-[180px]"
+      >
+        <p className="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-2 flex items-center gap-2">
+          <Palette size={13} />
+          Légende
+        </p>
+
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2">
+            <span className="w-3 h-3 rounded-full bg-amber-400 shadow-lg shadow-amber-500/50" />
+            <span className="text-slate-300">Pays d'origine</span>
+          </div>
+
+          {[...new Set(
+            unlockedCountries
+              .filter((c) => !c.isOrigin)
+              .map((c) => c.continentName)
+          )].map((cont) => {
+            const colors = getContinentColor(cont);
+            return (
+              <div key={cont} className="flex items-center gap-2">
+                <span
+                  className="w-3 h-3 rounded-full"
+                  style={{
+                    background: colors.base,
+                    boxShadow: `0 0 8px ${colors.glow}`,
+                  }}
+                />
+                <span className="text-slate-300 truncate">{cont}</span>
+              </div>
+            );
+          })}
+
+          <div className="flex items-center gap-2">
+            <span className="w-3 h-3 rounded-full bg-slate-700 border border-dashed border-slate-500" />
+            <span className="text-slate-400">À explorer</span>
+          </div>
+
+          {/* ✅ AJOUT : ligne d'exploration */}
+          {explorationEdges.length > 0 && (
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-0.5 border-t-2 border-dashed border-amber-400" />
+              <span className="text-slate-400">Exploration</span>
+            </div>
+          )}
+        </div>
+      </motion.div>
+
+      {/* ================= COMPTEUR ================= */}
+
+      <motion.div
+        initial={{ opacity: 0, x: 20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: 0.6 }}
+        className="absolute top-4 left-4 z-[400] bg-slate-900/95 backdrop-blur-md border border-cyan-500/40 rounded-2xl px-4 py-3 text-center shadow-xl shadow-cyan-500/20"
+      >
+        <motion.p
+          key={unlockedCount}
+          initial={{ scale: 1.5, color: '#22d3ee' }}
+          animate={{ scale: 1, color: '#06b6d4' }}
+          className="text-3xl font-extrabold"
+        >
+          {unlockedCount}
+        </motion.p>
+        <p className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">
+          pays explorés
+        </p>
+        <p className="text-[9px] text-slate-500 mt-0.5">
+          / {countries.length} total
+        </p>
+      </motion.div>
+
+      {/* ================= BANNIÈRE HOVER ================= */}
+
+      <AnimatePresence>
+        {hoveredCode && allByCode.get(hoveredCode) && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className={`absolute bottom-4 left-1/2 -translate-x-1/2 z-[400] backdrop-blur-md rounded-2xl px-5 py-3 shadow-2xl flex items-center gap-3 ${
+              allByCode.get(hoveredCode)!.isUnlocked
+                ? 'bg-slate-900/95 border border-cyan-500/40 shadow-cyan-500/30'
+                : 'bg-slate-900/95 border border-slate-600/40'
+            }`}
+          >
+            <span className="text-3xl">
+              {allByCode.get(hoveredCode)!.isUnlocked ? (
+                allByCode.get(hoveredCode)!.flagUrl
+              ) : (
+                <Lock size={27} className="text-slate-400" />
+              )}
+            </span>
+
+            <div>
+              <p className="text-white font-bold">
+                {allByCode.get(hoveredCode)!.name}
+              </p>
+              <p className="text-xs text-slate-400">
+                {allByCode.get(hoveredCode)!.isUnlocked ? (
+                  <>
+                    {allByCode.get(hoveredCode)!.capital && (
+                      <>
+                        <Landmark size={12} className="inline mr-1" />
+                        {allByCode.get(hoveredCode)!.capital} ·{' '}
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <Lock size={11} className="inline mr-1" />
+                    À débloquer ·{' '}
+                  </>
+                )}
+                {allByCode.get(hoveredCode)!.continentName}
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+// ==================================================
+// CONTRÔLES PERSONNALISÉS
+// ==================================================
+
+function MapControls({ center }: { center: [number, number] }) {
+  const map = useMap();
+
+  const recenter = () => {
+    map.flyTo(center, 3, { animate: true, duration: 1 });
+  };
+
+  return (
+    <div
+      className="absolute top-[70px] right-3 z-[1000] flex flex-col gap-2"
+      onClick={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => e.stopPropagation()}
+    >
+      <button
+        type="button"
+        onClick={() => map.zoomIn()}
+        className="w-11 h-11 flex items-center justify-center rounded-xl bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white hover:bg-cyan-500 hover:border-cyan-400 hover:scale-105 active:scale-95 transition-all shadow-lg"
+        title="Zoom avant"
+        aria-label="Zoom avant"
+      >
+        <ZoomIn size={21} />
+      </button>
+
+      <button
+        type="button"
+        onClick={() => map.zoomOut()}
+        className="w-11 h-11 flex items-center justify-center rounded-xl bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white hover:bg-cyan-500 hover:border-cyan-400 hover:scale-105 active:scale-95 transition-all shadow-lg"
+        title="Zoom arrière"
+        aria-label="Zoom arrière"
+      >
+        <ZoomOut size={21} />
+      </button>
+
+      <button
+        type="button"
+        onClick={recenter}
+        className="w-11 h-11 flex items-center justify-center rounded-xl bg-slate-900/95 backdrop-blur-md border border-amber-500/60 text-amber-400 hover:bg-amber-500 hover:text-white hover:scale-105 active:scale-95 transition-all shadow-lg"
+        title="Recentrer la carte"
+        aria-label="Recentrer la carte"
+      >
+        <Crosshair size={21} />
+      </button>
+    </div>
+  );
+}

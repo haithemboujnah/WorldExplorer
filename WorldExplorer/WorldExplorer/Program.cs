@@ -56,6 +56,8 @@ builder.Services.AddAuthorization();
 
 // ============ 4. Services métier ============
 builder.Services.AddScoped<ITokenService, TokenService>();
+//
+builder.Services.AddScoped<IBadgeService, BadgeService>();
 
 // ============ 5. CORS (React dev) ============
 builder.Services.AddCors(opt =>
@@ -96,7 +98,7 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-// ============ 7. Seed rôles + continents + pays ============
+// ============ 7. SEED (délégué à SeedData) ============
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -110,37 +112,19 @@ using (var scope = app.Services.CreateScope())
         if (!await roleManager.RoleExistsAsync(roleName))
             await roleManager.CreateAsync(new Role(roleName));
 
-    // ===== 2. Continents =====
-    if (!db.Continents.Any())
-    {
-        db.Continents.AddRange(
-            new Continent { Name = "Afrique", Code = "AF" },
-            new Continent { Name = "Europe", Code = "EU" },
-            new Continent { Name = "Asie", Code = "AS" },
-            new Continent { Name = "Amérique du Nord", Code = "NA" },
-            new Continent { Name = "Amérique du Sud", Code = "SA" },
-            new Continent { Name = "Océanie", Code = "OC" }
-        );
-        await db.SaveChangesAsync();
-    }
+    // ===== 2. Continents + Pays + Descriptions =====
+    SeedData.SeedCountriesAndContinents(db);
 
-    // ===== 3. Pays de démo =====
-    if (!db.Countries.Any())
-    {
-        var europe = db.Continents.First(c => c.Code == "EU");
-        var africa = db.Continents.First(c => c.Code == "AF");
+    // ===== 3. Collectibles (monuments, objets culturels, merveilles) =====
+    SeedData.SeedCollectibles(db);
 
-        db.Countries.AddRange(
-            new Country { Name = "France", Code = "FRA", Capital = "Paris", FlagUrl = "🇫🇷", Language = "Français", ContinentId = europe.Id, Latitude = 46.2, Longitude = 2.2 },
-            new Country { Name = "Belgique", Code = "BEL", Capital = "Bruxelles", FlagUrl = "🇧🇪", Language = "Français", ContinentId = europe.Id, Latitude = 50.5, Longitude = 4.5 },
-            new Country { Name = "Tunisie", Code = "TUN", Capital = "Tunis", FlagUrl = "🇹🇳", Language = "Arabe", ContinentId = africa.Id, Latitude = 33.9, Longitude = 9.5 },
-            new Country { Name = "Maroc", Code = "MAR", Capital = "Rabat", FlagUrl = "🇲🇦", Language = "Arabe", ContinentId = africa.Id, Latitude = 31.8, Longitude = -7.1 },
-            new Country { Name = "Algérie", Code = "DZA", Capital = "Alger", FlagUrl = "🇩🇿", Language = "Arabe", ContinentId = africa.Id, Latitude = 28.0, Longitude = 1.7 }
-        );
-        await db.SaveChangesAsync();
-    }
+    // ===== 4. Questions de quiz =====
+    SeedData.SeedQuestions(db);
 
-    // ===== 4. 🔥 ADMIN PAR DÉFAUT =====
+    //
+    SeedData.SeedBadges(db);
+
+    // ===== 5. ADMIN PAR DÉFAUT =====
     var adminEmail = config["AdminSeed:Email"] ?? "admin@worldexplorer.com";
     var adminPassword = config["AdminSeed:Password"] ?? "admin123!";
 
@@ -153,9 +137,9 @@ using (var scope = app.Services.CreateScope())
             Email = adminEmail,
             Name = "Administrateur",
             EmailConfirmed = true,
-            Age = null,               // admin = pas d'âge
+            Age = null,
             AvatarUrl = "👨‍💼",
-            OriginCountryId = null,   // pas de pays natal
+            OriginCountryId = null,
             IsActive = true
         };
 

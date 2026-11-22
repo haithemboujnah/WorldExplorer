@@ -1,0 +1,13 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\WorldExplorer",
+    "\\WorldExplorer\\Controllers",
+    "\\WorldExplorer\\Data",
+    "\\WorldExplorer\\DTOs",
+    "\\WorldExplorer\\Entities",
+    "\\WorldExplorer\\Services"
+  ],
+  "SelectedNode": "\\WorldExplorer\\Program.cs",
+  "PreviewInSolutionExplorer": false
+}

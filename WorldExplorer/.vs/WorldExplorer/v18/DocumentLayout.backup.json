@@ -1,0 +1,506 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Controllers\\QuizController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Controllers\\QuizController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Services\\IBadgeService.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Services\\IBadgeService.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Services\\BadgeService.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Services\\BadgeService.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Controllers\\BadgesController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Controllers\\BadgesController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Data\\SeedData.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Data\\SeedData.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\DTOs\\UserProgressDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\DTOs\\UserProgressDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Controllers\\MeController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Controllers\\MeController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\DTOs\\BadgesDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\DTOs\\BadgesDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\DTOs\\QuizDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\DTOs\\QuizDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Data\\ApplicationDbContext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Data\\ApplicationDbContext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Entities\\Badge.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Entities\\Badge.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\DTOs\\UpdateProfileDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\DTOs\\UpdateProfileDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Data\\Migrations\\20261122001433_AddCountryNeighbors.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Data\\Migrations\\20261122001433_AddCountryNeighbors.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Data\\Migrations\\20261121214702_AddCountryNeighbor.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Data\\Migrations\\20261121214702_AddCountryNeighbor.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Data\\Migrations\\20261122001125_AddCountryNeighbors.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Data\\Migrations\\20261122001125_AddCountryNeighbors.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Entities\\CountryNeighbor.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Entities\\CountryNeighbor.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Controllers\\CollectionController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Controllers\\CollectionController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\DTOs\\CollectionDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\DTOs\\CollectionDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Controllers\\CountriesController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Controllers\\CountriesController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Entities\\UserCountryProgress.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Entities\\UserCountryProgress.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Entities\\UserCollection.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Entities\\UserCollection.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Entities\\Question.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Entities\\Question.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Entities\\Country.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Entities\\Country.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\DTOs\\CountryDetailDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\DTOs\\CountryDetailDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Properties\\launchSettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Properties\\launchSettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Controllers\\AuthController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:WorldExplorer\\Controllers\\AuthController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Program.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Program.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Program.cs",
+              "RelativeToolTip": "WorldExplorer\\Program.cs",
+              "ViewState": "AgIAACEAAAAAAAAAAAAAADsAAAA6AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-21T15:56:43.524Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "QuizController.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Controllers\\QuizController.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Controllers\\QuizController.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Controllers\\QuizController.cs",
+              "RelativeToolTip": "WorldExplorer\\Controllers\\QuizController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-21T18:53:29.103Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "SeedData.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Data\\SeedData.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Data\\SeedData.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Data\\SeedData.cs",
+              "RelativeToolTip": "WorldExplorer\\Data\\SeedData.cs",
+              "ViewState": "AgIAAOMBAAAAAAAAAAAkwPUBAAA2AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-21T20:48:07.931Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "BadgeService.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Services\\BadgeService.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Services\\BadgeService.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Services\\BadgeService.cs",
+              "RelativeToolTip": "WorldExplorer\\Services\\BadgeService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACIAAAAtAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-22T01:04:59.145Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "IBadgeService.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Services\\IBadgeService.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Services\\IBadgeService.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Services\\IBadgeService.cs",
+              "RelativeToolTip": "WorldExplorer\\Services\\IBadgeService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-22T01:04:50.238Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "BadgesController.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Controllers\\BadgesController.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Controllers\\BadgesController.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Controllers\\BadgesController.cs",
+              "RelativeToolTip": "WorldExplorer\\Controllers\\BadgesController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-22T01:09:41.528Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "UserProgressDto.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\DTOs\\UserProgressDto.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\DTOs\\UserProgressDto.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\DTOs\\UserProgressDto.cs",
+              "RelativeToolTip": "WorldExplorer\\DTOs\\UserProgressDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABIAAABLAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-21T16:20:27.781Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "MeController.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Controllers\\MeController.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Controllers\\MeController.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Controllers\\MeController.cs",
+              "RelativeToolTip": "WorldExplorer\\Controllers\\MeController.cs",
+              "ViewState": "AgIAAJgAAAAAAAAAAAAkwDsBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-21T16:20:40.138Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "BadgesDto.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\DTOs\\BadgesDto.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\DTOs\\BadgesDto.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\DTOs\\BadgesDto.cs",
+              "RelativeToolTip": "WorldExplorer\\DTOs\\BadgesDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABYAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-22T01:09:31.33Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "ApplicationDbContext.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Data\\ApplicationDbContext.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Data\\ApplicationDbContext.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Data\\ApplicationDbContext.cs",
+              "RelativeToolTip": "WorldExplorer\\Data\\ApplicationDbContext.cs",
+              "ViewState": "AgIAAFkAAAAAAAAAAAAkwGsAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-21T17:27:44.989Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "Badge.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Entities\\Badge.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Entities\\Badge.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Entities\\Badge.cs",
+              "RelativeToolTip": "WorldExplorer\\Entities\\Badge.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-22T01:01:20.05Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "QuizDto.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\DTOs\\QuizDto.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\DTOs\\QuizDto.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\DTOs\\QuizDto.cs",
+              "RelativeToolTip": "WorldExplorer\\DTOs\\QuizDto.cs",
+              "ViewState": "AgIAACQAAAAAAAAAAAAAACYAAAAiAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-21T18:53:13.342Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "UpdateProfileDto.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\DTOs\\UpdateProfileDto.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\DTOs\\UpdateProfileDto.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\DTOs\\UpdateProfileDto.cs",
+              "RelativeToolTip": "WorldExplorer\\DTOs\\UpdateProfileDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-22T00:44:52.124Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "20261122001433_AddCountryNeighbors.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Data\\Migrations\\20261122001433_AddCountryNeighbors.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Data\\Migrations\\20261122001433_AddCountryNeighbors.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Data\\Migrations\\20261122001433_AddCountryNeighbors.cs",
+              "RelativeToolTip": "WorldExplorer\\Data\\Migrations\\20261122001433_AddCountryNeighbors.cs",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAkwCsAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-22T00:14:45.816Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "20261121214702_AddCountryNeighbor.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Data\\Migrations\\20261121214702_AddCountryNeighbor.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Data\\Migrations\\20261121214702_AddCountryNeighbor.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Data\\Migrations\\20261121214702_AddCountryNeighbor.cs",
+              "RelativeToolTip": "WorldExplorer\\Data\\Migrations\\20261121214702_AddCountryNeighbor.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-22T00:14:47.746Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "20261122001125_AddCountryNeighbors.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Data\\Migrations\\20261122001125_AddCountryNeighbors.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Data\\Migrations\\20261122001125_AddCountryNeighbors.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Data\\Migrations\\20261122001125_AddCountryNeighbors.cs",
+              "RelativeToolTip": "WorldExplorer\\Data\\Migrations\\20261122001125_AddCountryNeighbors.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-22T00:13:23.181Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "CollectionController.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Controllers\\CollectionController.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Controllers\\CollectionController.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Controllers\\CollectionController.cs",
+              "RelativeToolTip": "WorldExplorer\\Controllers\\CollectionController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-21T23:42:49.629Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "CollectionDto.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\DTOs\\CollectionDto.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\DTOs\\CollectionDto.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\DTOs\\CollectionDto.cs",
+              "RelativeToolTip": "WorldExplorer\\DTOs\\CollectionDto.cs",
+              "ViewState": "AgIAAAIAAAAAAAAAAAAkwCoAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-21T23:42:34.587Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "CountryNeighbor.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Entities\\CountryNeighbor.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Entities\\CountryNeighbor.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Entities\\CountryNeighbor.cs",
+              "RelativeToolTip": "WorldExplorer\\Entities\\CountryNeighbor.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-21T17:41:00.161Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 19,
+              "Title": "CountriesController.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Controllers\\CountriesController.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Controllers\\CountriesController.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Controllers\\CountriesController.cs",
+              "RelativeToolTip": "WorldExplorer\\Controllers\\CountriesController.cs",
+              "ViewState": "AgIAAE8AAAAAAAAAAAAkwHAAAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-21T17:30:37.065Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 20,
+              "Title": "UserCountryProgress.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Entities\\UserCountryProgress.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Entities\\UserCountryProgress.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Entities\\UserCountryProgress.cs",
+              "RelativeToolTip": "WorldExplorer\\Entities\\UserCountryProgress.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-21T18:50:27.168Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 21,
+              "Title": "UserCollection.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Entities\\UserCollection.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Entities\\UserCollection.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Entities\\UserCollection.cs",
+              "RelativeToolTip": "WorldExplorer\\Entities\\UserCollection.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-21T18:50:36.145Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 22,
+              "Title": "Question.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Entities\\Question.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Entities\\Question.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Entities\\Question.cs",
+              "RelativeToolTip": "WorldExplorer\\Entities\\Question.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-21T18:50:04.749Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 23,
+              "Title": "Country.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Entities\\Country.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Entities\\Country.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Entities\\Country.cs",
+              "RelativeToolTip": "WorldExplorer\\Entities\\Country.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAABhAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-21T17:26:41.893Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 24,
+              "Title": "CountryDetailDto.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\DTOs\\CountryDetailDto.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\DTOs\\CountryDetailDto.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\DTOs\\CountryDetailDto.cs",
+              "RelativeToolTip": "WorldExplorer\\DTOs\\CountryDetailDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAiwCgAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-21T17:26:21.727Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 25,
+              "Title": "launchSettings.json",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Properties\\launchSettings.json",
+              "RelativeDocumentMoniker": "WorldExplorer\\Properties\\launchSettings.json",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Properties\\launchSettings.json",
+              "RelativeToolTip": "WorldExplorer\\Properties\\launchSettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAAHAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-11-21T15:58:34.077Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 26,
+              "Title": "AuthController.cs",
+              "DocumentMoniker": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Controllers\\AuthController.cs",
+              "RelativeDocumentMoniker": "WorldExplorer\\Controllers\\AuthController.cs",
+              "ToolTip": "C:\\Users\\haith\\source\\repos\\WorldExplorer\\WorldExplorer\\Controllers\\AuthController.cs",
+              "RelativeToolTip": "WorldExplorer\\Controllers\\AuthController.cs",
+              "ViewState": "AgIAAEgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-21T15:56:39.01Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
