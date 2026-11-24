@@ -13,6 +13,9 @@ import {
   Rocket,
   LoaderCircle,
   Trophy,
+  Unlock,
+  MapPin,
+  Sparkles,
 } from 'lucide-react';
 
 import { countryService } from '../../services/countryService';
@@ -319,29 +322,46 @@ function ModalContent({
       </div>
 
       {/* FOOTER ACTIONS */}
-      <div className="border-t border-slate-800 bg-slate-900/95 backdrop-blur px-6 py-4 flex gap-2">
+      <div className="border-t border-slate-800 bg-slate-900/95 backdrop-blur px-6 py-4">
         {country.isUnlocked ? (
+          // Déjà débloqué → Explorer
           <motion.button
-            type="button"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => onExplore(country)}
-            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 text-white font-bold text-lg shadow-lg shadow-indigo-500/40 transition-all flex items-center justify-center gap-2"
+            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 text-white font-bold text-lg shadow-lg shadow-indigo-500/40 transition-all"
           >
-            <Rocket size={20} />
-            Explorer ce pays
+            <span className="flex items-center justify-center gap-2">
+              <Rocket size={21} />
+              Explorer ce pays
+            </span>
           </motion.button>
-        ) : (
+        ) : country.isAccessible ? (
+          // Accessible → Débloquer (Quiz)
           <motion.button
-            type="button"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => onStartQuiz(country.id)}
-            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold text-lg shadow-lg shadow-amber-500/40 transition-all flex items-center justify-center gap-2"
+            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold text-lg shadow-lg shadow-amber-500/40 transition-all"
           >
-            <Lock size={20} />
-            Débloquer ce pays (Quiz)
+            <span className="flex items-center justify-center gap-2">
+              <Unlock size={21} />
+              Débloquer ce pays (Quiz)
+            </span>
           </motion.button>
+        ) : (
+          // Non accessible → message
+          <div className="text-center">
+            <div className="bg-slate-800/60 border border-slate-700 rounded-xl p-3 mb-2">
+              <p className="text-sm text-slate-400 flex items-center justify-center gap-2">
+                <Lock size={17} className="text-red-400" />
+                <span>Pays non accessible</span>
+              </p>
+              <p className="text-xs text-slate-500 mt-1">
+                Explore d'abord les pays voisins pour y accéder
+              </p>
+            </div>
+          </div>
         )}
       </div>
     </div>

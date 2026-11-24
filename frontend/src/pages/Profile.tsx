@@ -1,7 +1,31 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Check, Loader2, Save, Star, Award, Gem } from 'lucide-react';
+import {
+  ArrowLeft,
+  Check,
+  Loader2,
+  Save,
+  Star,
+  Award,
+  Gem,
+  User,
+  UserRound,
+  Camera,
+  Pencil,
+  Calendar,
+  Cake,
+  Mail,
+  Trophy,
+  Sparkles,
+  ShieldCheck,
+  Crown,
+  Medal,
+  Heart,
+  Globe,
+  Settings,
+  LogOut,
+} from 'lucide-react';
 import confetti from 'canvas-confetti';
 import AvatarPicker from '../components/auth/AvatarPicker';
 import { progressService } from '../services/progressService';
@@ -131,7 +155,10 @@ export default function Profile() {
           </button>
           <div>
             <p className="text-xs text-slate-400">Mon compte</p>
-            <h1 className="text-lg font-bold text-white">👤 Mon Profil</h1>
+            <h1 className="text-lg font-bold text-white flex items-center gap-2">
+              <UserRound size={20} className="text-indigo-400" />
+              Mon Profil
+            </h1>
           </div>
         </div>
       </div>
@@ -178,8 +205,9 @@ export default function Profile() {
           transition={{ delay: 0.2 }}
           className="bg-slate-900/60 backdrop-blur border border-slate-800 rounded-2xl p-5"
         >
-          <label className="block text-sm font-bold text-slate-300 mb-3">
-            😀 Mon prénom
+          <label className="flex items-center gap-2 text-sm font-bold text-slate-300 mb-3">
+            <UserRound size={18} className="text-indigo-400" />
+            Mon prénom
           </label>
           <input
             type="text"
@@ -198,8 +226,9 @@ export default function Profile() {
           transition={{ delay: 0.3 }}
           className="bg-slate-900/60 backdrop-blur border border-slate-800 rounded-2xl p-5"
         >
-          <label className="block text-sm font-bold text-slate-300 mb-3">
-            🎂 Mon âge :{' '}
+          <label className="flex items-center gap-2 text-sm font-bold text-slate-300 mb-3">
+            <Cake size={18} className="text-pink-400" />
+            Mon âge :{' '}
             <motion.span
               key={age}
               initial={{ scale: 1.3, color: '#06b6d4' }}
@@ -230,8 +259,9 @@ export default function Profile() {
           transition={{ delay: 0.4 }}
           className="bg-slate-900/40 backdrop-blur border border-slate-800 rounded-2xl p-5"
         >
-          <label className="block text-sm font-bold text-slate-400 mb-3">
-            📧 Email (non modifiable)
+          <label className="flex items-center gap-2 text-sm font-bold text-slate-300 mb-3">
+            <Mail size={18} className="text-cyan-400" />
+            Email
           </label>
           <input
             type="email"

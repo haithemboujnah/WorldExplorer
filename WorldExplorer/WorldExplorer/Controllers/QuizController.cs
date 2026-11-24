@@ -40,8 +40,50 @@ public class QuizController : ControllerBase
     [HttpGet("start/{countryId:int}")]
     public async Task<ActionResult<QuizStartDto>> Start(int countryId)
     {
+        var userId = GetUserId();
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user == null) return Unauthorized();
+
         var country = await _db.Countries.FindAsync(countryId);
         if (country == null) return NotFound(new { message = "Pays introuvable" });
+
+        bool isOrigin = user.OriginCountryId == countryId;
+
+        if (!isOrigin)
+        {
+            // Le pays est-il déjà débloqué ? (on peut rejouer le quiz)
+            var alreadyUnlocked = await _db.UserCountryProgress
+                .AnyAsync(p => p.UserId == userId && p.CountryId == countryId && p.IsUnlocked);
+
+            if (!alreadyUnlocked)
+            {
+                // Le pays est-il voisin d'un pays déjà débloqué ?
+                // Liste des pays débloqués (origine + progressions)
+                var unlockedCountryIds = await _db.UserCountryProgress
+                    .Where(p => p.UserId == userId && p.IsUnlocked)
+                    .Select(p => p.CountryId)
+                    .ToListAsync();
+
+                if (user.OriginCountryId.HasValue)
+                    unlockedCountryIds.Add(user.OriginCountryId.Value);
+
+                // Vérifier si countryId est voisin d'au moins un pays débloqué
+                bool isNeighborOfUnlocked = await _db.CountryNeighbors
+                    .AnyAsync(cn =>
+                        unlockedCountryIds.Contains(cn.CountryId) &&
+                        cn.NeighborId == countryId);
+
+                if (!isNeighborOfUnlocked)
+                {
+                    return BadRequest(new
+                    {
+                        message = $"🔒 {country.Name} n'est pas encore accessible. Explore d'abord ses pays voisins !",
+                        code = "NOT_NEIGHBOR",
+                        countryId = countryId
+                    });
+                }
+            }
+        }
 
         var questions = await _db.Questions
             .Where(q => q.CountryId == countryId)

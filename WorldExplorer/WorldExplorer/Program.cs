@@ -124,6 +124,9 @@ using (var scope = app.Services.CreateScope())
     //
     SeedData.SeedBadges(db);
 
+    //
+    SeedData.SeedNeighbors(db);
+
     // ===== 5. ADMIN PAR DÉFAUT =====
     var adminEmail = config["AdminSeed:Email"] ?? "admin@worldexplorer.com";
     var adminPassword = config["AdminSeed:Password"] ?? "admin123!";

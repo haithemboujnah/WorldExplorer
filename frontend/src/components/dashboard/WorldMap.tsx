@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   MapContainer,
   TileLayer,
@@ -15,40 +16,210 @@ import {
   ZoomIn,
   ZoomOut,
   Lock,
+  Unlock,
   Palette,
   Landmark,
   Globe2,
   Star,
+  MapPin,
 } from 'lucide-react';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
-import type { UnlockedCountry, ExplorationEdge } from '../../types/dashboard';   // ✅ AJOUT ExplorationEdge
+import type { UnlockedCountry, ExplorationEdge } from '../../types/dashboard';
 import { getContinentColor } from '../../utils/continentColors';
 import { loadWorldGeoJson } from '../../utils/loadGeoJson';
+import ExplorationEdges from './ExplorationEdges';
 
 // Fix icônes Leaflet avec Vite
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
-import ExplorationEdges from './ExplorationEdges';
+import AvatarPreview from '../avatar/AvatarPreview';
 
 delete (L.Icon.Default.prototype as any)._getIconUrl;
-
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: markerIcon2x,
   iconUrl: markerIcon,
   shadowUrl: markerShadow,
 });
 
+// ==================================================
+// CONSTANTES AVATAR
+// ==================================================
+
+const OUTFIT_EMOJI: Record<string, string> = {
+  explorer: '🧑‍🚀',
+  adventurer: '🤠',
+  scientist: '🧑‍🔬',
+  king: '🤴',
+  ninja: '🥷',
+  pirate: '🏴‍☠️',
+};
+
+const ACCESSORY_EMOJI: Record<string, string> = {
+  none: '',
+  hat: '🎩',
+  glasses: '🕶️',
+  backpack: '🎒',
+  scarf: '🧣',
+  crown: '👑',
+};
+
+const SKIN_BORDER_MAP: Record<string, string> = {
+  '⚪': '#f8fafc',
+  '🟡': '#fbbf24',
+  '🟤': '#92400e',
+  '⚫': '#1f2937',
+  '🟠': '#f97316',
+  '🟢': '#22c55e',
+};
+
+function AvatarMapMarker({
+  position,
+  avatar,
+  onClick,
+}: {
+  position: [number, number];
+  avatar: AvatarPosition;
+  onClick: () => void;
+}) {
+  // HTML container used by Leaflet
+  const markerElement = useMemo(
+    () => document.createElement('div'),
+    []
+  );
+
+  const icon = useMemo(
+    () =>
+      L.divIcon({
+        className: 'avatar-3d-marker',
+        html: markerElement,
+        iconSize: [80, 96],
+        iconAnchor: [40, 88],
+      }),
+    [markerElement]
+  );
+
+  return (
+    <>
+      <Marker
+        position={position}
+        icon={icon}
+        zIndexOffset={2000}
+        eventHandlers={{
+          click: onClick,
+        }}
+      >
+        <Popup className="custom-popup">
+          <div className="text-center p-1">
+            <p className="font-bold text-slate-900">
+              C'est toi !
+            </p>
+            <p className="text-xs text-slate-600 mt-1">
+              {avatar.countryFlag} {avatar.countryName}
+            </p>
+          </div>
+        </Popup>
+      </Marker>
+
+      {createPortal(
+        <div
+          style={{
+            width: 80,
+            height: 96,
+            pointerEvents: 'auto',
+          }}
+        >
+          <AvatarPreview
+            skinColor={avatar.skinColor ?? '🟡'}
+            clothesColor={avatar.clothesColor ?? '#4F46E5'}
+            outfitStyle={avatar.outfitStyle ?? 'explorer'}
+            accessory={avatar.accessory ?? 'none'}
+            size="sm"
+            interactive={false}
+          />
+        </div>,
+        markerElement
+      )}
+    </>
+  );
+}
+
+// ==================================================
+// HELPER : génère le HTML du marker avatar
+// ==================================================
+
+function buildAvatarMarkerHtml(avatar: {
+  skinColor?: string;
+  clothesColor?: string;
+  outfitStyle?: string;
+  accessory?: string;
+  countryFlag?: string;
+}): string {
+  const skin = avatar.skinColor ?? '🟡';
+  const clothes = avatar.clothesColor ?? '#4F46E5';
+  const outfit = avatar.outfitStyle ?? 'explorer';
+  const accessory = avatar.accessory ?? 'none';
+
+  const skinBorder = SKIN_BORDER_MAP[skin] ?? '#fbbf24';
+  const outfitEmoji = OUTFIT_EMOJI[outfit] ?? '🧑';
+  const accessoryEmoji = ACCESSORY_EMOJI[accessory] ?? '';
+
+  return `
+    <div style="position:relative; display:flex; flex-direction:column; align-items:center;">
+      <div
+        class="avatar-marker-wrapper"
+        style="
+          background: linear-gradient(135deg, ${clothes}, ${clothes}dd);
+          border-color: ${skinBorder};
+        "
+      >
+        <span class="avatar-marker-emoji">${outfitEmoji}</span>
+        ${
+          accessoryEmoji
+            ? `<div class="avatar-marker-accessory">${accessoryEmoji}</div>`
+            : ''
+        }
+      </div>
+      <div class="avatar-marker-label">
+        ${avatar.countryFlag ?? ''} Moi
+      </div>
+    </div>
+  `;
+}
+
+// ==================================================
+// TYPES
+// ==================================================
+
+interface AvatarPosition {
+  countryId?: number;
+  latitude?: number;
+  longitude?: number;
+  countryName?: string;
+  countryFlag?: string;
+  // ✅ NOUVEAU : données visuelles
+  skinColor?: string;
+  clothesColor?: string;
+  outfitStyle?: string;
+  accessory?: string;
+}
+
 interface Props {
   countries: UnlockedCountry[];
   onCountryClick: (country: UnlockedCountry) => void;
   explorationEdges?: ExplorationEdge[];
+  avatarPosition?: AvatarPosition;
 }
+
+// ==================================================
+// COMPOSANT PRINCIPAL
+// ==================================================
 
 export default function WorldMap({
   countries,
   onCountryClick,
   explorationEdges = [],
+  avatarPosition,
 }: Props) {
   const [geoData, setGeoData] = useState<FeatureCollection | null>(null);
   const [hoveredCode, setHoveredCode] = useState<string | null>(null);
@@ -60,12 +231,18 @@ export default function WorldMap({
     [countries]
   );
 
-  const lockedCountries = useMemo(
-    () => countries.filter((c) => !c.isUnlocked),
+  const accessibleCountries = useMemo(
+    () => countries.filter((c) => !c.isUnlocked && c.isAccessible),
+    [countries]
+  );
+
+  const inaccessibleCountries = useMemo(
+    () => countries.filter((c) => !c.isUnlocked && !c.isAccessible),
     [countries]
   );
 
   const unlockedCount = unlockedCountries.length;
+  const accessibleCount = accessibleCountries.length;
 
   // Map ISO → Country
   const allByCode = useMemo(() => {
@@ -115,22 +292,42 @@ export default function WorldMap({
 
     const isUnlocked = country?.isUnlocked ?? false;
     const isOrigin = country?.isOrigin ?? false;
+    const isAccessible = country?.isAccessible ?? false;
     const isHovered = code === hoveredCode;
 
-    // Pays verrouillé ou inconnu
-    if (!country || !isUnlocked) {
+    if (!country) {
+      return {
+        fillColor: '#475569',
+        fillOpacity: 0.05,
+        color: '#334155',
+        weight: 0.5,
+        opacity: 0.5,
+      };
+    }
+
+    if (!isUnlocked && !isAccessible) {
       return {
         fillColor: '#94a3b8',
-        fillOpacity: isHovered ? 0.2 : 0.08,
+        fillOpacity: isHovered ? 0.15 : 0.08,
         color: '#64748b',
-        weight: isHovered ? 1.5 : 0.7,
-        opacity: 0.6,
+        weight: isHovered ? 1 : 0.7,
+        opacity: 0.5,
+      };
+    }
+
+    if (!isUnlocked && isAccessible) {
+      return {
+        fillColor: '#06b6d4',
+        fillOpacity: isHovered ? 0.5 : 0.25,
+        color: '#22d3ee',
+        weight: isHovered ? 2.5 : 1.5,
+        opacity: 1,
+        dashArray: '4, 3',
       };
     }
 
     const colors = getContinentColor(country.continentName);
 
-    // Pays d'origine
     if (isOrigin) {
       return {
         fillColor: '#F59E0B',
@@ -141,7 +338,6 @@ export default function WorldMap({
       };
     }
 
-    // Pays débloqué
     return {
       fillColor: colors.base,
       fillOpacity: isHovered ? 0.8 : 0.6,
@@ -151,14 +347,23 @@ export default function WorldMap({
     };
   };
 
-  // Key stable : pas de dépendance au survol
+  // Key stable
   const geoJsonKey = useMemo(
     () =>
       countries
-        .map((c) => `${c.code}-${c.isUnlocked}`)
+        .map((c) => `${c.code}-${c.isUnlocked}-${c.isAccessible}`)
         .sort()
         .join('|'),
     [countries]
+  );
+
+  // Key unique pour forcer le re-render du marker avatar quand la config change
+  const avatarKey = useMemo(
+    () =>
+      avatarPosition
+        ? `${avatarPosition.countryId}-${avatarPosition.skinColor}-${avatarPosition.clothesColor}-${avatarPosition.outfitStyle}-${avatarPosition.accessory}`
+        : 'no-avatar',
+    [avatarPosition]
   );
 
   return (
@@ -184,14 +389,12 @@ export default function WorldMap({
         }}
       >
         {/* ================= MAP TILES ================= */}
-
         <TileLayer
           url={`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${import.meta.env.VITE_CARTO_KEY}`}
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
         />
 
         {/* ================= GEOJSON POLYGONES ================= */}
-
         {geoData && (
           <GeoJSON
             key={geoJsonKey}
@@ -217,10 +420,21 @@ export default function WorldMap({
                       }
                     </div>
                   `
+                  : country?.isAccessible
+                  ? `
+                    <div style="text-align:center;padding:4px 8px;">
+                      <div style="font-weight:600;">${country.name}</div>
+                      <div style="font-size:10px;color:#22d3ee;">
+                        Accessible — Clique pour quiz
+                      </div>
+                    </div>
+                  `
                   : `
                     <div style="text-align:center;padding:4px 8px;">
                       <div style="font-weight:600;">${name}</div>
-                      <div style="font-size:10px;color:#94a3b8;">Pays à explorer</div>
+                      <div style="font-size:10px;color:#94a3b8;">
+                        Non accessible
+                      </div>
                     </div>
                   `,
                 {
@@ -236,7 +450,11 @@ export default function WorldMap({
                   setHoveredCode(code);
                   e.target.setStyle({
                     weight: 3,
-                    fillOpacity: country?.isUnlocked ? 0.75 : 0.2,
+                    fillOpacity: country?.isUnlocked
+                      ? 0.75
+                      : country?.isAccessible
+                      ? 0.5
+                      : 0.2,
                   });
                   e.target.bringToFront();
                 },
@@ -253,16 +471,11 @@ export default function WorldMap({
         )}
 
         {/* ================= LIGNES D'EXPLORATION ================= */}
-        {/* ✅ AJOUT : doit être APRÈS le GeoJSON et AVANT les markers */}
         {explorationEdges.length > 0 && (
-          <ExplorationEdges
-            edges={explorationEdges}
-            countries={countries}
-          />
+          <ExplorationEdges edges={explorationEdges} countries={countries} />
         )}
 
         {/* ================= PAYS DÉBLOQUÉS ================= */}
-
         {unlockedCountries.map((c) => {
           if (c.latitude == null || c.longitude == null) return null;
 
@@ -322,9 +535,7 @@ export default function WorldMap({
                 <Popup className="custom-popup">
                   <div className="text-center p-1">
                     <p className="text-3xl mb-1">{c.flagUrl}</p>
-                    <p className="font-bold text-slate-900 text-base">
-                      {c.name}
-                    </p>
+                    <p className="font-bold text-slate-900 text-base">{c.name}</p>
                     {c.capital && (
                       <p className="text-xs text-slate-600 flex items-center justify-center gap-1">
                         <Landmark size={13} />
@@ -351,14 +562,65 @@ export default function WorldMap({
           );
         })}
 
-        {/* ================= PAYS VERROUILLÉS ================= */}
-
-        {lockedCountries.map((c) => {
+        {/* ================= PAYS ACCESSIBLES (🔓) ================= */}
+        {accessibleCountries.map((c) => {
           if (c.latitude == null || c.longitude == null) return null;
 
           return (
             <Marker
-              key={`locked-${c.id}`}
+              key={`accessible-${c.id}`}
+              position={[c.latitude, c.longitude]}
+              icon={L.divIcon({
+                className: 'custom-marker',
+                html: `
+                  <div class="marker-wrapper accessible">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="3" y="11" width="18" height="11" rx="2"/>
+                      <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
+                    </svg>
+                  </div>
+                `,
+                iconSize: [38, 38],
+                iconAnchor: [19, 38],
+              })}
+              eventHandlers={{
+                click: () => handleCountryClick(c),
+                mouseover: (e) => e.target.setZIndexOffset(1000),
+                mouseout: (e) => e.target.setZIndexOffset(0),
+              }}
+            >
+              <Popup className="custom-popup">
+                <div className="text-center p-1">
+                  <Unlock size={24} className="mx-auto mb-2 text-cyan-500" />
+                  <p className="font-bold text-slate-900 text-base">{c.name}</p>
+                  <p className="text-xs text-slate-500">{c.continentName}</p>
+                  <p className="text-xs text-cyan-600 font-semibold mt-2 flex items-center justify-center gap-1">
+                    <Unlock size={13} />
+                    Accessible ! Clique pour le quiz
+                  </p>
+                </div>
+              </Popup>
+            </Marker>
+          );
+        })}
+
+        {/* ================= PAYS INACCESSIBLES (🔒) ================= */}
+        {inaccessibleCountries.map((c) => {
+          if (c.latitude == null || c.longitude == null) return null;
+
+          return (
+            <Marker
+              key={`inaccessible-${c.id}`}
               position={[c.latitude, c.longitude]}
               icon={L.divIcon({
                 className: 'custom-marker',
@@ -394,8 +656,8 @@ export default function WorldMap({
                   <Lock size={24} className="mx-auto mb-2 text-slate-500" />
                   <p className="font-bold text-slate-900 text-base">{c.name}</p>
                   <p className="text-xs text-slate-500">{c.continentName}</p>
-                  <p className="text-xs text-amber-600 font-semibold mt-2">
-                    Clique pour débloquer
+                  <p className="text-xs text-slate-500 mt-2">
+                    Explore d'abord ses voisins
                   </p>
                 </div>
               </Popup>
@@ -403,16 +665,35 @@ export default function WorldMap({
           );
         })}
 
+        {/* ================= AVATAR 3D PERSONNALISÉ ================= */}
+        {avatarPosition?.latitude != null &&
+        avatarPosition?.longitude != null && (
+          <AvatarMapMarker
+            key={avatarKey}
+            position={[
+              avatarPosition.latitude,
+              avatarPosition.longitude,
+            ]}
+            avatar={avatarPosition}
+            onClick={() => {
+              const country = countries.find(
+                (c) => c.id === avatarPosition.countryId
+              );
+
+              if (country) handleCountryClick(country);
+            }}
+          />
+        )}
+
         <MapControls center={center} />
       </MapContainer>
 
       {/* ================= LÉGENDE ================= */}
-
       <motion.div
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.5 }}
-        className="absolute bottom-4 left-4 z-[400] bg-slate-900/95 backdrop-blur-md border border-slate-700/70 rounded-2xl p-3 text-xs shadow-xl max-w-[180px]"
+        className="absolute bottom-4 left-4 z-[400] bg-slate-900/95 backdrop-blur-md border border-slate-700/70 rounded-2xl p-3 text-xs shadow-xl max-w-[200px]"
       >
         <p className="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-2 flex items-center gap-2">
           <Palette size={13} />
@@ -445,12 +726,27 @@ export default function WorldMap({
             );
           })}
 
+          {accessibleCount > 0 && (
+            <div className="flex items-center gap-2">
+              <span className="w-3 h-3 rounded-full bg-cyan-500 border-2 border-dashed border-cyan-300" />
+              <span className="text-cyan-300">Accessible (quiz)</span>
+            </div>
+          )}
+
           <div className="flex items-center gap-2">
             <span className="w-3 h-3 rounded-full bg-slate-700 border border-dashed border-slate-500" />
-            <span className="text-slate-400">À explorer</span>
+            <span className="text-slate-400">Non accessible</span>
           </div>
 
-          {/* ✅ AJOUT : ligne d'exploration */}
+          {avatarPosition?.latitude != null && (
+            <div className="flex items-center gap-2">
+              <span className="text-sm emoji">
+                {OUTFIT_EMOJI[avatarPosition.outfitStyle ?? 'explorer'] ?? '🧑'}
+              </span>
+              <span className="text-indigo-300">Toi (position)</span>
+            </div>
+          )}
+
           {explorationEdges.length > 0 && (
             <div className="flex items-center gap-2">
               <div className="w-3 h-0.5 border-t-2 border-dashed border-amber-400" />
@@ -461,7 +757,6 @@ export default function WorldMap({
       </motion.div>
 
       {/* ================= COMPTEUR ================= */}
-
       <motion.div
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
@@ -482,10 +777,15 @@ export default function WorldMap({
         <p className="text-[9px] text-slate-500 mt-0.5">
           / {countries.length} total
         </p>
+        {accessibleCount > 0 && (
+          <p className="text-[9px] text-cyan-400 mt-1 font-bold flex items-center justify-center gap-1">
+            <Unlock size={11} />
+            {accessibleCount} accessible{accessibleCount > 1 ? 's' : ''}
+          </p>
+        )}
       </motion.div>
 
       {/* ================= BANNIÈRE HOVER ================= */}
-
       <AnimatePresence>
         {hoveredCode && allByCode.get(hoveredCode) && (
           <motion.div
@@ -495,12 +795,16 @@ export default function WorldMap({
             className={`absolute bottom-4 left-1/2 -translate-x-1/2 z-[400] backdrop-blur-md rounded-2xl px-5 py-3 shadow-2xl flex items-center gap-3 ${
               allByCode.get(hoveredCode)!.isUnlocked
                 ? 'bg-slate-900/95 border border-cyan-500/40 shadow-cyan-500/30'
+                : allByCode.get(hoveredCode)!.isAccessible
+                ? 'bg-slate-900/95 border border-cyan-400/40 shadow-cyan-400/20'
                 : 'bg-slate-900/95 border border-slate-600/40'
             }`}
           >
             <span className="text-3xl">
               {allByCode.get(hoveredCode)!.isUnlocked ? (
                 allByCode.get(hoveredCode)!.flagUrl
+              ) : allByCode.get(hoveredCode)!.isAccessible ? (
+                <Unlock size={27} className="text-cyan-400" />
               ) : (
                 <Lock size={27} className="text-slate-400" />
               )}
@@ -520,10 +824,15 @@ export default function WorldMap({
                       </>
                     )}
                   </>
+                ) : allByCode.get(hoveredCode)!.isAccessible ? (
+                  <>
+                    <Unlock size={11} className="inline mr-1 text-cyan-400" />
+                    Accessible ·{' '}
+                  </>
                 ) : (
                   <>
                     <Lock size={11} className="inline mr-1" />
-                    À débloquer ·{' '}
+                    Non accessible ·{' '}
                   </>
                 )}
                 {allByCode.get(hoveredCode)!.continentName}

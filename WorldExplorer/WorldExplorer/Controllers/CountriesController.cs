@@ -49,6 +49,20 @@ public class CountriesController : ControllerBase
         var isUnlocked = country.Id == user.OriginCountryId
                       || (progress != null && progress.IsUnlocked);
 
+        // Accessible = débloqué OU voisin d'un débloqué
+        bool isAccessible = isUnlocked;
+        if (!isAccessible)
+        {
+            var unlockedIds = await _db.UserCountryProgress
+                .Where(p => p.UserId == userId && p.IsUnlocked)
+                .Select(p => p.CountryId)
+                .ToListAsync();
+            if (user.OriginCountryId.HasValue) unlockedIds.Add(user.OriginCountryId.Value);
+
+            isAccessible = await _db.CountryNeighbors
+                .AnyAsync(cn => unlockedIds.Contains(cn.CountryId) && cn.NeighborId == id);
+        }
+
         // ===== VOISINS (protégé par try/catch) =====
         List<NeighborDto> neighbors = new();
 
@@ -124,6 +138,7 @@ public class CountriesController : ControllerBase
             ContinentName = country.Continent.Name,
             IsOrigin = country.Id == user.OriginCountryId,
             IsUnlocked = isUnlocked,
+            IsAccessible = isAccessible,
             Description = country.Description,
             Latitude = country.Latitude,
             Longitude = country.Longitude,

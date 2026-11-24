@@ -19,6 +19,7 @@ public class UserProgressDto
     public List<ExplorationEdgeDto> ExplorationEdges { get; set; } = new();
     public int TotalBadges { get; set; }           // ← NOUVEAU
     public int EarnedBadges { get; set; }          // ← NOUVEAU
+    public AvatarPositionDto? AvatarPosition { get; set; }
 }
 
 public class UnlockedCountryDto
@@ -31,6 +32,7 @@ public class UnlockedCountryDto
     public string ContinentName { get; set; } = "";
     public bool IsOrigin { get; set; }
     public bool IsUnlocked { get; set; }
+    public bool IsAccessible { get; set; }
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
 }
@@ -51,4 +53,18 @@ public class ExplorationEdgeDto
     public string ToLatitude { get; set; } = "";
     public string ToLongitude { get; set; } = "";
     public bool IsOriginEdge { get; set; }           // true si part du pays natal
+}
+
+public class AvatarPositionDto
+{
+    public int? CountryId { get; set; }
+    public string? CountryName { get; set; }
+    public string? CountryFlag { get; set; }
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+
+    public string SkinColor { get; set; } = "🟡";
+    public string ClothesColor { get; set; } = "#4F46E5";
+    public string OutfitStyle { get; set; } = "explorer";
+    public string Accessory { get; set; } = "none";
 }

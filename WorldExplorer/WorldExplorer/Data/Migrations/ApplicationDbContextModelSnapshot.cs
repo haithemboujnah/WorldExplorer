@@ -125,6 +125,41 @@ namespace WorldExplorer.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("WorldExplorer.API.Entities.AvatarConfig", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Accessory")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("ClothesColor")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("OutfitStyle")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("SkinColor")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("AvatarConfigs");
+                });
+
             modelBuilder.Entity("WorldExplorer.API.Entities.Badge", b =>
                 {
                     b.Property<int>("Id")
@@ -409,6 +444,9 @@ namespace WorldExplorer.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int?>("CurrentCountryId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("varchar(256)");
@@ -472,6 +510,8 @@ namespace WorldExplorer.Data.Migrations
                         .HasColumnType("varchar(256)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CurrentCountryId");
 
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
@@ -626,6 +666,17 @@ namespace WorldExplorer.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("WorldExplorer.API.Entities.AvatarConfig", b =>
+                {
+                    b.HasOne("WorldExplorer.API.Entities.User", "User")
+                        .WithOne()
+                        .HasForeignKey("WorldExplorer.API.Entities.AvatarConfig", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("WorldExplorer.API.Entities.CollectibleItem", b =>
                 {
                     b.HasOne("WorldExplorer.API.Entities.Country", "Country")
@@ -680,10 +731,17 @@ namespace WorldExplorer.Data.Migrations
 
             modelBuilder.Entity("WorldExplorer.API.Entities.User", b =>
                 {
+                    b.HasOne("WorldExplorer.API.Entities.Country", "CurrentCountry")
+                        .WithMany()
+                        .HasForeignKey("CurrentCountryId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("WorldExplorer.API.Entities.Country", "OriginCountry")
                         .WithMany()
                         .HasForeignKey("OriginCountryId")
                         .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("CurrentCountry");
 
                     b.Navigation("OriginCountry");
                 });

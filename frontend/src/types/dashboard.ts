@@ -7,6 +7,7 @@ export interface UnlockedCountry {
   continentName: string;
   isOrigin: boolean;
   isUnlocked: boolean;   // ← NOUVEAU
+  isAccessible: boolean;
   latitude?: number;
   longitude?: number;
 }
@@ -33,6 +34,7 @@ export interface UserProgress {
   unlockedCountries: UnlockedCountry[];   // contient TOUS les pays
   recentBadges: Badge[];
   explorationEdges: ExplorationEdge[];
+  avatarPosition?: AvatarPosition;
 }
 
 export interface ExplorationEdge {
@@ -43,4 +45,17 @@ export interface ExplorationEdge {
   toLatitude: string;
   toLongitude: string;
   isOriginEdge: boolean;
+}
+
+export interface AvatarPosition {
+  countryId?: number;
+  countryName?: string;
+  countryFlag?: string;
+  latitude?: number;
+  longitude?: number;
+
+  skinColor?: string;
+  clothesColor?: string;      
+  outfitStyle?: string;       
+  accessory?: string;  
 }

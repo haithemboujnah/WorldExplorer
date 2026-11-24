@@ -49,6 +49,14 @@ export default function DashboardHeader({
             </h1>
           </div>
         </button>
+        <button
+          onClick={() => navigate('/avatar')}
+          className="ml-2 text-slate-400 hover:text-indigo-400 transition-colors"
+          title="Personnaliser mon avatar"
+          aria-label="Personnaliser mon avatar"
+        >
+          <Sparkles size={19} />
+        </button>
 
         {/* Stats */}
         <div className="flex items-center gap-2 sm:gap-4">

@@ -18,6 +18,7 @@ public class ApplicationDbContext : IdentityDbContext<User, Role, int>
     public DbSet<UserCollection> UserCollections => Set<UserCollection>();
     public DbSet<Badge> Badges => Set<Badge>();
     public DbSet<UserBadge> UserBadges => Set<UserBadge>();
+    public DbSet<AvatarConfig> AvatarConfigs => Set<AvatarConfig>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -123,5 +124,20 @@ public class ApplicationDbContext : IdentityDbContext<User, Role, int>
 
         builder.Entity<Badge>()
             .HasIndex(b => b.Code).IsUnique();
+
+        builder.Entity<AvatarConfig>()
+            .HasIndex(a => a.UserId).IsUnique();
+
+        builder.Entity<AvatarConfig>()
+            .HasOne(a => a.User)
+            .WithOne()
+            .HasForeignKey<AvatarConfig>(a => a.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<User>()
+            .HasOne(u => u.CurrentCountry)
+            .WithMany()
+            .HasForeignKey(u => u.CurrentCountryId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

@@ -226,3 +226,119 @@ body {
     stroke-dashoffset: -32;
   }
 }
+
+.marker-wrapper.accessible {
+  width: 40px;
+  height: 40px;
+  background: rgba(6, 182, 212, 0.15);
+  border: 2px dashed #06b6d4;
+  box-shadow: 0 0 15px rgba(6, 182, 212, 0.5);
+  animation: accessible-pulse 2s ease-in-out infinite;
+}
+
+.marker-wrapper.accessible:hover {
+  background: rgba(6, 182, 212, 0.3);
+  transform: scale(1.15);
+}
+
+@keyframes accessible-pulse {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(6, 182, 212, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(6, 182, 212, 0.9), 0 0 40px rgba(6, 182, 212, 0.4);
+  }
+}
+
+/* ========== MARKER AVATAR (position + personnalisation) ========== */
+.avatar-marker-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 3px solid white;     /* sera écrasé par le style inline */
+  box-shadow:
+    0 0 25px rgba(79, 70, 229, 0.9),
+    0 0 50px rgba(6, 182, 212, 0.5);
+  animation: avatar-bounce 1.5s ease-in-out infinite;
+  cursor: pointer;
+  position: relative;
+  /* background est injecté via style inline */
+}
+
+.avatar-marker-wrapper::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(79, 70, 229, 0.4);
+  animation: avatar-ring 2s ease-out infinite;
+}
+
+.avatar-marker-emoji {
+  font-size: 26px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+.avatar-marker-accessory {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  font-size: 16px;
+  background: rgba(15, 23, 42, 0.95);
+  border-radius: 50%;
+  padding: 2px 4px;
+  border: 2px solid #22d3ee;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  animation: accessory-wiggle 2s ease-in-out infinite;
+}
+
+.avatar-marker-label {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.95);
+  color: white;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid rgba(6, 182, 212, 0.5);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+@keyframes avatar-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-10px) scale(1.08); }
+}
+
+@keyframes avatar-ring {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+@keyframes accessory-wiggle {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(10deg); }
+}
+
+/* 3D avatar marker */
+.avatar-3d-marker {
+  background: transparent !important;
+  border: none !important;
+  overflow: visible !important;
+}
+
+/* Keep the avatar clickable as a Leaflet marker */
+.avatar-3d-marker > div {
+  overflow: visible;
+}
+
+/* Prevent the 3D canvas from interfering with map dragging */
+.avatar-3d-marker canvas {
+  pointer-events: none !important;
+}

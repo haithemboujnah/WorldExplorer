@@ -63,6 +63,20 @@ public class AuthController : ControllerBase
         // 4. Rôle Enfant
         await _userManager.AddToRoleAsync(user, "Enfant");
 
+        // Créer la config avatar par défaut
+        _db.AvatarConfigs.Add(new AvatarConfig
+        {
+            UserId = user.Id,
+            SkinColor = "🟡",
+            ClothesColor = "#4F46E5",
+            OutfitStyle = "explorer",
+            Accessory = "none",
+        });
+
+        // Position actuelle = pays natal
+        user.CurrentCountryId = country.Id;
+        await _userManager.UpdateAsync(user);
+
         // 5. Réponse
         var roles = await _userManager.GetRolesAsync(user);
         return Ok(new AuthResponseDto

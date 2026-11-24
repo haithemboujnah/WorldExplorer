@@ -28,6 +28,7 @@ export interface CountryDetail {
   continentName: string;
   isOrigin: boolean;
   isUnlocked: boolean;
+  isAccessible: boolean;
   description?: string;
   latitude?: number;
   longitude?: number;

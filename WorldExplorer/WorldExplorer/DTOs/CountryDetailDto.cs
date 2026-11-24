@@ -15,6 +15,7 @@ public class CountryDetailDto
     public string? Description { get; set; }
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
+    public bool IsAccessible { get; set; }
     public List<CollectibleDto> Collectibles { get; set; } = new();
     public List<NeighborDto> Neighbors { get; set; } = new();
 }

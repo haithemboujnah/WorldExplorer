@@ -630,4 +630,108 @@ public static class SeedData
         db.Badges.AddRange(badges);
         db.SaveChanges();
     }
+
+    public static void SeedNeighbors(ApplicationDbContext db)
+    {
+        if (db.CountryNeighbors.Any()) return;
+
+        var countries = db.Countries.ToDictionary(c => c.Code);
+
+        // ✅ HashSet pour éviter les doublons
+        var processedPairs = new HashSet<string>();
+        var neighbors = new List<CountryNeighbor>();
+
+        void Add(string code1, string code2)
+        {
+            if (!countries.TryGetValue(code1, out var c1)) return;
+            if (!countries.TryGetValue(code2, out var c2)) return;
+
+            // Clé unique indépendante de l'ordre : "FRA-BEL" == "BEL-FRA"
+            var pairKey = string.Compare(code1, code2, StringComparison.Ordinal) < 0
+                ? $"{code1}-{code2}"
+                : $"{code2}-{code1}";
+
+            if (!processedPairs.Add(pairKey))
+                return;   // ← doublon, on ignore
+
+            neighbors.Add(new CountryNeighbor { CountryId = c1.Id, NeighborId = c2.Id });
+            neighbors.Add(new CountryNeighbor { CountryId = c2.Id, NeighborId = c1.Id });
+        }
+
+        // ============================================================
+        // AFRIQUE
+        // ============================================================
+        Add("TUN", "DZA");
+        Add("TUN", "MAR");
+        Add("MAR", "DZA");
+        Add("DZA", "EGY");
+        Add("DZA", "SEN");
+        Add("SEN", "NGA");
+        Add("NGA", "KEN");
+        Add("EGY", "KEN");
+        Add("KEN", "ZAF");
+        Add("NGA", "ZAF");
+
+        // ============================================================
+        // EUROPE
+        // ============================================================
+        Add("FRA", "BEL");
+        Add("FRA", "ESP");
+        Add("FRA", "ITA");
+        Add("FRA", "DEU");
+        Add("FRA", "GBR");
+        Add("BEL", "DEU");
+        Add("BEL", "GBR");
+        Add("ESP", "PRT");
+        Add("ITA", "DEU");
+        Add("DEU", "GBR");
+
+        // ============================================================
+        // ASIE
+        // ============================================================
+        Add("TUR", "EGY");
+        Add("TUR", "IND");
+        Add("IND", "CHN");
+        Add("IND", "THA");
+        Add("CHN", "JPN");
+        Add("CHN", "KOR");
+        Add("CHN", "THA");
+        Add("JPN", "KOR");
+        Add("THA", "AUS");
+
+        // ============================================================
+        // AMÉRIQUE DU NORD
+        // ============================================================
+        Add("CAN", "USA");
+        Add("USA", "MEX");
+        Add("MEX", "BRA");
+        Add("MEX", "PER");
+
+        // ============================================================
+        // AMÉRIQUE DU SUD
+        // ============================================================
+        Add("BRA", "ARG");
+        Add("ARG", "PER");
+
+        // ============================================================
+        // OCÉANIE
+        // ============================================================
+        Add("AUS", "NZL");
+
+        // ============================================================
+        // PONTS CONTINENTAUX
+        // ============================================================
+        Add("ESP", "MAR");
+        Add("ITA", "TUN");
+        Add("FRA", "TUR");
+        Add("DEU", "TUR");
+        Add("EGY", "TUR");
+        Add("IND", "AUS");
+        Add("THA", "AUS");
+        Add("USA", "GBR");
+        Add("CAN", "FRA");
+
+        db.CountryNeighbors.AddRange(neighbors);
+        db.SaveChanges();
+    }
 }

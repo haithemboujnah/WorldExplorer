@@ -8,6 +8,7 @@ import {
   Star,
   Target,
   Backpack,
+  ChartNoAxesCombined,
 } from 'lucide-react';
 
 import DashboardHeader from '../components/dashboard/DashboardHeader';
@@ -26,6 +27,8 @@ import QuizModal from '../components/dashboard/QuizModal';
 import type { QuizResult } from '../types/quiz';
 import NewBadgeToast from '../components/badges/NewBadgeToast';
 import type { NewBadge } from '../types/badge';
+import { questService } from '../services/questService';
+import type { Quest } from '../types/quest';
 
 const DEMO_QUESTS = [
   {
@@ -64,6 +67,9 @@ export default function Dashboard() {
   const [quizCountryId, setQuizCountryId] = useState<number | null>(null);
   const navigate = useNavigate();
   const [newBadges, setNewBadges] = useState<NewBadge[]>([]);
+  const [quests, setQuests] = useState<Quest[]>([]);
+  const [questStats, setQuestStats] = useState({ completed: 0, total: 0 });
+  const [questsLoading, setQuestsLoading] = useState(true);
 
   useEffect(() => {
     progressService
@@ -71,6 +77,29 @@ export default function Dashboard() {
       .then(setProgress)
       .catch(() => setProgress(null))
       .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    questService
+      .getQuests()
+      .then((res) => {
+        setQuests(res.quests);
+        setQuestStats({ completed: res.completedCount, total: res.totalCount });
+      })
+      .catch(() => setQuests([]))
+      .finally(() => setQuestsLoading(false));
+  }, []);
+
+  useEffect(() => {
+    const onFocus = () => {
+      const updated = localStorage.getItem('wx_avatar_updated');
+      if (updated) {
+        localStorage.removeItem('wx_avatar_updated');
+        progressService.getProgress().then(setProgress);
+      }
+    };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
   }, []);
 
   if (loading) return <LoadingScreen />;
@@ -105,11 +134,13 @@ export default function Dashboard() {
     setQuizCountryId(countryId);  // ouvre le quiz
   };
 
-  const handleQuizSuccess = (result: any) => {
+  const handleQuizSuccess = (result: QuizResult) => {
     progressService.getProgress().then(setProgress);
-    if (result?.newBadges?.length > 0) {
-      setNewBadges(result.newBadges);
-    }
+    // ← NOUVEAU : rafraîchir les quêtes
+    questService.getQuests().then((res) => {
+      setQuests(res.quests);
+      setQuestStats({ completed: res.completedCount, total: res.totalCount });
+    });
   };
 
   const handleQuizClose = () => {
@@ -151,6 +182,7 @@ export default function Dashboard() {
               countries={progress.unlockedCountries}
               onCountryClick={handleCountryClick}
               explorationEdges={progress.explorationEdges}
+              avatarPosition={progress.avatarPosition}
             />
             <CountriesBar
               countries={progress.unlockedCountries}
@@ -161,12 +193,32 @@ export default function Dashboard() {
 
           {/* Sidebar */}
           <div className="space-y-4">
-            <QuestPanel quests={DEMO_QUESTS} />
+            <QuestPanel
+              quests={quests}
+              completedCount={questStats.completed}
+              totalCount={questStats.total}
+              loading={questsLoading}
+            />
+
             <CollectionPanel
               itemsCollected={progress.itemsCollected}
               totalItems={progress.totalItems || 30}
             />
+
             <BadgesPanel badges={progress.recentBadges} />
+
+            <button
+              type="button"
+              onClick={() => navigate('/progress')}
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl
+                bg-slate-800 border border-slate-700 text-slate-300 font-semibold
+                hover:bg-indigo-600 hover:text-white hover:border-indigo-500
+                transition-all duration-300"
+            >
+              <ChartNoAxesCombined size={20} />
+              Voir ma progression
+              <ArrowRight size={16} className="ml-auto" />
+            </button>
           </div>
         </div>
 

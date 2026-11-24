@@ -7,6 +7,8 @@ import CountryDetailPage from './pages/CountryDetailPage';
 import CollectionPage from './pages/Collection';
 import Profile from './pages/Profile';
 import BadgesPage from './pages/Badges';
+import ProgressPage from './pages/Progress';
+import AvatarCustomize from './pages/AvatarCustomize';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuth();
@@ -30,6 +32,8 @@ function AppRoutes() {
       <Route path="/collection" element={ <ProtectedRoute> <CollectionPage /> </ProtectedRoute> } />
       <Route path="/profile" element={ <ProtectedRoute> <Profile /></ProtectedRoute>} />
       <Route path="/badges" element={<ProtectedRoute><BadgesPage /></ProtectedRoute>} />
+      <Route path="/progress" element={ <ProtectedRoute><ProgressPage /></ProtectedRoute>} />
+      <Route path="/avatar" element={<ProtectedRoute><AvatarCustomize /></ProtectedRoute>}/>
     </Routes>
   );
 }
