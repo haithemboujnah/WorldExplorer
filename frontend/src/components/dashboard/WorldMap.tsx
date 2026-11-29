@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   MapContainer,
@@ -22,6 +22,8 @@ import {
   Globe2,
   Star,
   MapPin,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import type { UnlockedCountry, ExplorationEdge } from '../../types/dashboard';
@@ -34,6 +36,7 @@ import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 import AvatarPreview from '../avatar/AvatarPreview';
+import { useFullscreen } from '../../hooks/useFullscreen';
 
 delete (L.Icon.Default.prototype as any)._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -64,14 +67,32 @@ const ACCESSORY_EMOJI: Record<string, string> = {
   crown: '👑',
 };
 
-const SKIN_BORDER_MAP: Record<string, string> = {
-  '⚪': '#f8fafc',
-  '🟡': '#fbbf24',
-  '🟤': '#92400e',
-  '⚫': '#1f2937',
-  '🟠': '#f97316',
-  '🟢': '#22c55e',
-};
+// ==================================================
+// TYPES
+// ==================================================
+
+interface AvatarPosition {
+  countryId?: number;
+  latitude?: number;
+  longitude?: number;
+  countryName?: string;
+  countryFlag?: string;
+  skinColor?: string;
+  clothesColor?: string;
+  outfitStyle?: string;
+  accessory?: string;
+}
+
+interface Props {
+  countries: UnlockedCountry[];
+  onCountryClick: (country: UnlockedCountry) => void;
+  explorationEdges?: ExplorationEdge[];
+  avatarPosition?: AvatarPosition;
+}
+
+// ==================================================
+// AVATAR MAP MARKER (composant)
+// ==================================================
 
 function AvatarMapMarker({
   position,
@@ -82,11 +103,7 @@ function AvatarMapMarker({
   avatar: AvatarPosition;
   onClick: () => void;
 }) {
-  // HTML container used by Leaflet
-  const markerElement = useMemo(
-    () => document.createElement('div'),
-    []
-  );
+  const markerElement = useMemo(() => document.createElement('div'), []);
 
   const icon = useMemo(
     () =>
@@ -105,15 +122,11 @@ function AvatarMapMarker({
         position={position}
         icon={icon}
         zIndexOffset={2000}
-        eventHandlers={{
-          click: onClick,
-        }}
+        eventHandlers={{ click: onClick }}
       >
         <Popup className="custom-popup">
           <div className="text-center p-1">
-            <p className="font-bold text-slate-900">
-              C'est toi !
-            </p>
+            <p className="font-bold text-slate-900">C'est toi !</p>
             <p className="text-xs text-slate-600 mt-1">
               {avatar.countryFlag} {avatar.countryName}
             </p>
@@ -122,20 +135,13 @@ function AvatarMapMarker({
       </Marker>
 
       {createPortal(
-        <div
-          style={{
-            width: 80,
-            height: 96,
-            pointerEvents: 'auto',
-          }}
-        >
+        <div style={{ width: 80, height: 96, pointerEvents: 'auto' }}>
           <AvatarPreview
             skinColor={avatar.skinColor ?? '🟡'}
             clothesColor={avatar.clothesColor ?? '#4F46E5'}
             outfitStyle={avatar.outfitStyle ?? 'explorer'}
             accessory={avatar.accessory ?? 'none'}
             size="sm"
-            interactive={false}
           />
         </div>,
         markerElement
@@ -145,70 +151,36 @@ function AvatarMapMarker({
 }
 
 // ==================================================
-// HELPER : génère le HTML du marker avatar
+// MAP RESIZER (Leaflet adapte sa taille)
 // ==================================================
 
-function buildAvatarMarkerHtml(avatar: {
-  skinColor?: string;
-  clothesColor?: string;
-  outfitStyle?: string;
-  accessory?: string;
-  countryFlag?: string;
-}): string {
-  const skin = avatar.skinColor ?? '🟡';
-  const clothes = avatar.clothesColor ?? '#4F46E5';
-  const outfit = avatar.outfitStyle ?? 'explorer';
-  const accessory = avatar.accessory ?? 'none';
+function MapResizer({ isFullscreen }: { isFullscreen: boolean }) {
+  const map = useMap();
 
-  const skinBorder = SKIN_BORDER_MAP[skin] ?? '#fbbf24';
-  const outfitEmoji = OUTFIT_EMOJI[outfit] ?? '🧑';
-  const accessoryEmoji = ACCESSORY_EMOJI[accessory] ?? '';
+  useEffect(() => {
+    const updateMap = () => {
+      map.invalidateSize({
+        animate: false,
+        pan: false,
+      });
+    };
 
-  return `
-    <div style="position:relative; display:flex; flex-direction:column; align-items:center;">
-      <div
-        class="avatar-marker-wrapper"
-        style="
-          background: linear-gradient(135deg, ${clothes}, ${clothes}dd);
-          border-color: ${skinBorder};
-        "
-      >
-        <span class="avatar-marker-emoji">${outfitEmoji}</span>
-        ${
-          accessoryEmoji
-            ? `<div class="avatar-marker-accessory">${accessoryEmoji}</div>`
-            : ''
-        }
-      </div>
-      <div class="avatar-marker-label">
-        ${avatar.countryFlag ?? ''} Moi
-      </div>
-    </div>
-  `;
-}
+    // Wait until fullscreen layout is applied
+    requestAnimationFrame(() => {
+      updateMap();
 
-// ==================================================
-// TYPES
-// ==================================================
+      setTimeout(updateMap, 300);
+      setTimeout(updateMap, 600);
+    });
 
-interface AvatarPosition {
-  countryId?: number;
-  latitude?: number;
-  longitude?: number;
-  countryName?: string;
-  countryFlag?: string;
-  // ✅ NOUVEAU : données visuelles
-  skinColor?: string;
-  clothesColor?: string;
-  outfitStyle?: string;
-  accessory?: string;
-}
+    window.addEventListener('resize', updateMap);
 
-interface Props {
-  countries: UnlockedCountry[];
-  onCountryClick: (country: UnlockedCountry) => void;
-  explorationEdges?: ExplorationEdge[];
-  avatarPosition?: AvatarPosition;
+    return () => {
+      window.removeEventListener('resize', updateMap);
+    };
+  }, [map, isFullscreen]);
+
+  return null;
 }
 
 // ==================================================
@@ -223,6 +195,27 @@ export default function WorldMap({
 }: Props) {
   const [geoData, setGeoData] = useState<FeatureCollection | null>(null);
   const [hoveredCode, setHoveredCode] = useState<string | null>(null);
+
+  // ================= PLEIN ÉCRAN =================
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { isFullscreen, toggle, exit } = useFullscreen();
+
+  // ESC pour quitter + blocage du scroll du body
+  useEffect(() => {
+    if (!isFullscreen) return;
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') exit();
+    };
+
+    document.body.classList.add('map-fullscreen');
+    window.addEventListener('keydown', onKey);
+
+    return () => {
+      document.body.classList.remove('map-fullscreen');
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isFullscreen, exit]);
 
   // ================= FILTRAGE =================
 
@@ -244,16 +237,12 @@ export default function WorldMap({
   const unlockedCount = unlockedCountries.length;
   const accessibleCount = accessibleCountries.length;
 
-  // Map ISO → Country
   const allByCode = useMemo(() => {
     const map = new Map<string, UnlockedCountry>();
-    countries.forEach((c) => {
-      map.set(c.code.toUpperCase(), c);
-    });
+    countries.forEach((c) => map.set(c.code.toUpperCase(), c));
     return map;
   }, [countries]);
 
-  // Centre de la carte
   const center: [number, number] = useMemo(() => {
     const origin = countries.find((c) => c.isOrigin);
     if (origin?.latitude != null && origin?.longitude != null) {
@@ -270,9 +259,7 @@ export default function WorldMap({
       .then((data) => {
         if (active) setGeoData(data);
       })
-      .catch((err) => {
-        console.error('GeoJSON load error:', err);
-      });
+      .catch((err) => console.error('GeoJSON load error:', err));
     return () => {
       active = false;
     };
@@ -347,7 +334,6 @@ export default function WorldMap({
     };
   };
 
-  // Key stable
   const geoJsonKey = useMemo(
     () =>
       countries
@@ -357,7 +343,6 @@ export default function WorldMap({
     [countries]
   );
 
-  // Key unique pour forcer le re-render du marker avatar quand la config change
   const avatarKey = useMemo(
     () =>
       avatarPosition
@@ -366,13 +351,24 @@ export default function WorldMap({
     [avatarPosition]
   );
 
+  // ================= RENDER =================
+
   return (
     <motion.div
+      ref={containerRef}
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.6 }}
-      className="relative rounded-3xl overflow-hidden border border-slate-800 shadow-2xl shadow-indigo-500/10 bg-slate-900"
-      style={{ height: '600px' }}
+      onDoubleClick={(e) => {
+        if ((e.target as HTMLElement).closest('button')) return;
+        if (!isFullscreen) toggle(containerRef.current ?? undefined);
+      }}
+      className={`relative overflow-hidden bg-slate-900 transition-all ${
+        isFullscreen
+          ? 'fixed inset-0 z-[999] rounded-none border-0'
+          : 'rounded-3xl border border-slate-800 shadow-2xl shadow-indigo-500/10'
+      }`}
+      style={{ height: isFullscreen ? '100vh' : '600px' }}
     >
       <MapContainer
         center={center}
@@ -382,13 +378,11 @@ export default function WorldMap({
         scrollWheelZoom={true}
         zoomControl={false}
         attributionControl={true}
-        style={{
-          height: '100%',
-          width: '100%',
-          background: '#0f172a',
-        }}
+        style={{ height: '100%', width: '100%', background: '#0f172a' }}
       >
-        {/* ================= MAP TILES ================= */}
+        {/* Resizer (indispensable pour le plein écran) */}
+        <MapResizer isFullscreen={isFullscreen} />
+
         <TileLayer
           url={`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${import.meta.env.VITE_CARTO_KEY}`}
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
@@ -462,8 +456,12 @@ export default function WorldMap({
                   setHoveredCode(null);
                   e.target.setStyle(countryStyle(feature));
                 },
-                click: () => {
-                  if (country) handleCountryClick(country);
+                click: (e) => {
+                  L.DomEvent.stopPropagation(e);
+
+                  if (country) {
+                    handleCountryClick(country);
+                  }
                 },
               });
             }}
@@ -562,7 +560,7 @@ export default function WorldMap({
           );
         })}
 
-        {/* ================= PAYS ACCESSIBLES (🔓) ================= */}
+        {/* ================= PAYS ACCESSIBLES ================= */}
         {accessibleCountries.map((c) => {
           if (c.latitude == null || c.longitude == null) return null;
 
@@ -574,17 +572,7 @@ export default function WorldMap({
                 className: 'custom-marker',
                 html: `
                   <div class="marker-wrapper accessible">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <rect x="3" y="11" width="18" height="11" rx="2"/>
                       <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
                     </svg>
@@ -614,7 +602,7 @@ export default function WorldMap({
           );
         })}
 
-        {/* ================= PAYS INACCESSIBLES (🔒) ================= */}
+        {/* ================= PAYS INACCESSIBLES ================= */}
         {inaccessibleCountries.map((c) => {
           if (c.latitude == null || c.longitude == null) return null;
 
@@ -626,17 +614,7 @@ export default function WorldMap({
                 className: 'custom-marker',
                 html: `
                   <div class="marker-wrapper locked">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <rect x="3" y="11" width="18" height="11" rx="2"/>
                       <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                     </svg>
@@ -665,28 +643,45 @@ export default function WorldMap({
           );
         })}
 
-        {/* ================= AVATAR 3D PERSONNALISÉ ================= */}
+        {/* ================= AVATAR ================= */}
         {avatarPosition?.latitude != null &&
-        avatarPosition?.longitude != null && (
-          <AvatarMapMarker
-            key={avatarKey}
-            position={[
-              avatarPosition.latitude,
-              avatarPosition.longitude,
-            ]}
-            avatar={avatarPosition}
-            onClick={() => {
-              const country = countries.find(
-                (c) => c.id === avatarPosition.countryId
-              );
+          avatarPosition?.longitude != null && (
+            <AvatarMapMarker
+              key={avatarKey}
+              position={[avatarPosition.latitude, avatarPosition.longitude]}
+              avatar={avatarPosition}
+              onClick={() => {
+                const country = countries.find(
+                  (c) => c.id === avatarPosition.countryId
+                );
+                if (country) handleCountryClick(country);
+              }}
+            />
+          )}
 
-              if (country) handleCountryClick(country);
-            }}
-          />
-        )}
-
-        <MapControls center={center} />
+        {/* Contrôles */}
+        <MapControls
+          center={center}
+          isFullscreen={isFullscreen}
+          onToggleFullscreen={() => toggle(containerRef.current ?? undefined)}
+        />
       </MapContainer>
+
+      {/* ================= BADGE PLEIN ÉCRAN ================= */}
+      <AnimatePresence>
+        {isFullscreen && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="absolute top-4 left-1/2 -translate-x-1/2 z-[500] bg-slate-900/95 backdrop-blur-md border border-cyan-500/40 rounded-full px-4 py-2 shadow-xl shadow-cyan-500/20 flex items-center gap-2"
+          >
+            <Maximize2 size={14} className="text-cyan-400" />
+            <span className="text-xs text-white font-bold">Mode plein écran</span>
+            <span className="text-[10px] text-slate-400">· Esc pour quitter</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ================= LÉGENDE ================= */}
       <motion.div
@@ -706,11 +701,13 @@ export default function WorldMap({
             <span className="text-slate-300">Pays d'origine</span>
           </div>
 
-          {[...new Set(
-            unlockedCountries
-              .filter((c) => !c.isOrigin)
-              .map((c) => c.continentName)
-          )].map((cont) => {
+          {[
+            ...new Set(
+              unlockedCountries
+                .filter((c) => !c.isOrigin)
+                .map((c) => c.continentName)
+            ),
+          ].map((cont) => {
             const colors = getContinentColor(cont);
             return (
               <div key={cont} className="flex items-center gap-2">
@@ -846,10 +843,18 @@ export default function WorldMap({
 }
 
 // ==================================================
-// CONTRÔLES PERSONNALISÉS
+// MAP CONTROLS
 // ==================================================
 
-function MapControls({ center }: { center: [number, number] }) {
+function MapControls({
+  center,
+  isFullscreen,
+  onToggleFullscreen,
+}: {
+  center: [number, number];
+  isFullscreen: boolean;
+  onToggleFullscreen: () => void;
+}) {
   const map = useMap();
 
   const recenter = () => {
@@ -862,35 +867,65 @@ function MapControls({ center }: { center: [number, number] }) {
       onClick={(e) => e.stopPropagation()}
       onDoubleClick={(e) => e.stopPropagation()}
     >
-      <button
-        type="button"
+      <ControlButton
         onClick={() => map.zoomIn()}
-        className="w-11 h-11 flex items-center justify-center rounded-xl bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white hover:bg-cyan-500 hover:border-cyan-400 hover:scale-105 active:scale-95 transition-all shadow-lg"
+        icon={<ZoomIn size={21} />}
         title="Zoom avant"
-        aria-label="Zoom avant"
-      >
-        <ZoomIn size={21} />
-      </button>
-
-      <button
-        type="button"
+      />
+      <ControlButton
         onClick={() => map.zoomOut()}
-        className="w-11 h-11 flex items-center justify-center rounded-xl bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white hover:bg-cyan-500 hover:border-cyan-400 hover:scale-105 active:scale-95 transition-all shadow-lg"
+        icon={<ZoomOut size={21} />}
         title="Zoom arrière"
-        aria-label="Zoom arrière"
-      >
-        <ZoomOut size={21} />
-      </button>
-
-      <button
-        type="button"
+      />
+      <ControlButton
         onClick={recenter}
-        className="w-11 h-11 flex items-center justify-center rounded-xl bg-slate-900/95 backdrop-blur-md border border-amber-500/60 text-amber-400 hover:bg-amber-500 hover:text-white hover:scale-105 active:scale-95 transition-all shadow-lg"
-        title="Recentrer la carte"
-        aria-label="Recentrer la carte"
-      >
-        <Crosshair size={21} />
-      </button>
+        icon={<Crosshair size={21} />}
+        title="Recentrer"
+        variant="amber"
+      />
+      <ControlButton
+        onClick={onToggleFullscreen}
+        icon={
+          isFullscreen ? <Minimize2 size={21} /> : <Maximize2 size={21} />
+        }
+        title={isFullscreen ? 'Quitter le plein écran' : 'Plein écran'}
+        variant="cyan"
+      />
     </div>
+  );
+}
+
+function ControlButton({
+  onClick,
+  icon,
+  title,
+  variant = 'default',
+}: {
+  onClick: () => void;
+  icon: React.ReactNode;
+  title: string;
+  variant?: 'default' | 'amber' | 'cyan';
+}) {
+  const variants = {
+    default:
+      'bg-slate-900/95 border-slate-700 text-white hover:bg-cyan-500 hover:border-cyan-400',
+    amber:
+      'bg-slate-900/95 border-amber-500/60 text-amber-400 hover:bg-amber-500 hover:text-white',
+    cyan:
+      'bg-slate-900/95 border-cyan-500/60 text-cyan-400 hover:bg-cyan-500 hover:text-white',
+  };
+
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.95 }}
+      className={`w-11 h-11 flex items-center justify-center rounded-xl backdrop-blur-md border transition-all shadow-lg ${variants[variant]}`}
+      title={title}
+      aria-label={title}
+    >
+      {icon}
+    </motion.button>
   );
 }

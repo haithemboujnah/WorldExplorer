@@ -59,6 +59,8 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 //
 builder.Services.AddScoped<IBadgeService, BadgeService>();
 
+builder.Services.AddScoped<IQuizConfigService, QuizConfigService>();
+
 // ============ 5. CORS (React dev) ============
 builder.Services.AddCors(opt =>
 {
@@ -112,20 +114,12 @@ using (var scope = app.Services.CreateScope())
         if (!await roleManager.RoleExistsAsync(roleName))
             await roleManager.CreateAsync(new Role(roleName));
 
-    // ===== 2. Continents + Pays + Descriptions =====
     SeedData.SeedCountriesAndContinents(db);
-
-    // ===== 3. Collectibles (monuments, objets culturels, merveilles) =====
-    SeedData.SeedCollectibles(db);
-
-    // ===== 4. Questions de quiz =====
-    SeedData.SeedQuestions(db);
-
-    //
-    SeedData.SeedBadges(db);
-
-    //
     SeedData.SeedNeighbors(db);
+    SeedData.SeedCollectibles(db);
+    SeedData.SeedQuestions(db);
+    SeedData.SeedFlagQuestions(db);
+    SeedData.SeedBadges(db);
 
     // ===== 5. ADMIN PAR DÉFAUT =====
     var adminEmail = config["AdminSeed:Email"] ?? "admin@worldexplorer.com";

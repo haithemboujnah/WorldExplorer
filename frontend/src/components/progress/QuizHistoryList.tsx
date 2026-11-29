@@ -1,9 +1,17 @@
 import { motion } from 'framer-motion';
-import { Check, X, Trophy } from 'lucide-react';
+import { Check, X, Trophy, Star, Clock, History } from 'lucide-react';
 import type { QuizHistory } from '../../types/progress';
 
 interface Props {
   quizzes: QuizHistory[];
+}
+
+function formatTime(seconds: number): string {
+  if (!seconds) return '—';
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  if (m === 0) return `${s}s`;
+  return `${m}m ${s.toString().padStart(2, '0')}s`;
 }
 
 export default function QuizHistoryList({ quizzes }: Props) {
@@ -31,7 +39,8 @@ export default function QuizHistoryList({ quizzes }: Props) {
       transition={{ delay: 0.3 }}
     >
       <h2 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2">
-        📋 Historique des quiz
+        <History size={17} className="text-cyan-400" />
+        Historique des quiz
       </h2>
       <div className="space-y-2">
         {quizzes.map((q, i) => (
@@ -47,20 +56,54 @@ export default function QuizHistoryList({ quizzes }: Props) {
             }`}
           >
             <span className="text-2xl emoji shrink-0">{q.countryFlag}</span>
+
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold text-white truncate">{q.countryName}</p>
-              <p className="text-xs text-slate-500">
-                {new Date(q.date).toLocaleDateString('fr-FR', {
-                  day: 'numeric',
-                  month: 'short',
-                  year: 'numeric',
-                })}
+              <p className="text-sm font-bold text-white truncate">
+                {q.countryName}
               </p>
+              <div className="flex items-center gap-2 text-xs text-slate-500 flex-wrap">
+                <span>
+                  {new Date(q.date).toLocaleDateString('fr-FR', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  })}
+                </span>
+                {q.timeSpentSeconds > 0 && (
+                  <>
+                    <span>·</span>
+                    <span className="flex items-center gap-1">
+                      <Clock size={10} />
+                      {formatTime(q.timeSpentSeconds)}
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
+
+            {/* Étoiles + Score + Statut */}
             <div className="flex items-center gap-2 shrink-0">
+              {/* Étoiles (si réussite) */}
+              {q.passed && q.starsEarned > 0 && (
+                <div className="flex items-center gap-0.5">
+                  {[1, 2, 3].map((n) => (
+                    <Star
+                      key={n}
+                      size={13}
+                      className={
+                        n <= q.starsEarned
+                          ? 'text-amber-400 fill-amber-400'
+                          : 'text-slate-700'
+                      }
+                    />
+                  ))}
+                </div>
+              )}
+
+              {/* Score */}
               <span
-                className={`text-sm font-bold ${
-                  q.score === q.total
+                className={`text-sm font-bold tabular-nums ${
+                  q.passed && q.score === q.total
                     ? 'text-amber-400'
                     : q.passed
                     ? 'text-green-400'
@@ -69,6 +112,8 @@ export default function QuizHistoryList({ quizzes }: Props) {
               >
                 {q.score} / {q.total}
               </span>
+
+              {/* Icône statut */}
               {q.passed ? (
                 <Check size={16} className="text-green-400" />
               ) : (

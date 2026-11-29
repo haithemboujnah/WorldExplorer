@@ -21,7 +21,9 @@ export interface CountryDetail {
   id: number;
   name: string;
   code: string;
+  code2: string;              // ✅
   flagUrl: string;
+  flagImageUrl?: string;      // ✅
   capital?: string;
   language?: string;
   currency?: string;
@@ -32,6 +34,15 @@ export interface CountryDetail {
   description?: string;
   latitude?: number;
   longitude?: number;
+
+  area?: number;
+  population?: number;
+  localization?: string;
+  culture?: string;
+  gastronomy?: string;
+  faunaFlora?: string;
+  funFacts: string[];
+
   collectibles: Collectible[];
   neighbors: Neighbor[];
 }

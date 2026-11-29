@@ -136,7 +136,7 @@ C:\Users\haith\source\repos\WorldExplorer\WorldExplorer\obj\Debug\net10.0\scoped
 C:\Users\haith\source\repos\WorldExplorer\WorldExplorer\obj\Debug\net10.0\scopedcss\bundle\WorldExplorer.styles.css
 C:\Users\haith\source\repos\WorldExplorer\WorldExplorer\obj\Debug\net10.0\scopedcss\projectbundle\WorldExplorer.bundle.scp.css
 C:\Users\haith\source\repos\WorldExplorer\WorldExplorer\obj\Debug\net10.0\compressed\9c33eimrfj-{0}-tchfgznwy8-tchfgznwy8.gz
-C:\Users\haith\source\repos\WorldExplorer\WorldExplorer\obj\Debug\net10.0\compressed\q5252s4dai-{0}-fy96ojnlvo-fy96ojnlvo.gz
+C:\Users\haith\source\repos\WorldExplorer\WorldExplorer\obj\Debug\net10.0\compressed\q5252s4dai-{0}-pclpdxhic9-pclpdxhic9.gz
 C:\Users\haith\source\repos\WorldExplorer\WorldExplorer\obj\Debug\net10.0\compressed\7uhnja44ml-{0}-y0o2ulf1c8-y0o2ulf1c8.gz
 C:\Users\haith\source\repos\WorldExplorer\WorldExplorer\obj\Debug\net10.0\compressed\73pbmvxif8-{0}-bqjiyaj88i-bqjiyaj88i.gz
 C:\Users\haith\source\repos\WorldExplorer\WorldExplorer\obj\Debug\net10.0\compressed\48z8wdodej-{0}-c2jlpeoesf-c2jlpeoesf.gz

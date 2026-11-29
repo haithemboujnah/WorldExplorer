@@ -17,19 +17,27 @@ public class QuizStartDto
     public string CountryName { get; set; } = "";
     public string CountryFlag { get; set; } = "";
     public List<QuizQuestionDto> Questions { get; set; } = new();
-    public int RequiredScore { get; set; } = 3;
+
+    // ✅ Nouveaux champs
+    public int RequiredScore { get; set; }
+    public int TotalSeconds { get; set; }        // durée totale
+    public int BonusSeconds { get; set; }        // seuil 3 étoiles
+    public int Level { get; set; }               // niveau de l'enfant
 }
 
 public class QuizAnswerDto
 {
     public int QuestionId { get; set; }
-    public char SelectedOption { get; set; } // A, B, C, D
+    public char SelectedOption { get; set; }
 }
 
 public class QuizSubmitDto
 {
     public int CountryId { get; set; }
     public List<QuizAnswerDto> Answers { get; set; } = new();
+
+    // ✅ Nouveaux champs
+    public int TimeSpentSeconds { get; set; }    // temps réel passé
 }
 
 public class QuizResultDto
@@ -40,11 +48,14 @@ public class QuizResultDto
     public int RequiredScore { get; set; }
     public bool CountryUnlocked { get; set; }
     public int PointsEarned { get; set; }
-    public int StarsEarned { get; set; }
+    public int StarsEarned { get; set; }         // ⭐ (1, 2, 3)
+    public int TimeSpentSeconds { get; set; }    // ✅
+    public int TimeAllowedSeconds { get; set; }  // ✅
+    public bool IsTimedOut { get; set; }         // ✅ true si temps dépassé
     public string Message { get; set; } = "";
     public CollectibleDto? RewardItem { get; set; }
     public List<QuizAnswerReviewDto> Review { get; set; } = new();
-    public List<NewBadgeDto> NewBadges { get; set; } = new();
+    public List<NewBadgeDto> NewBadges { get; set; } = new();  // badges (déjà existant)
 }
 
 public class QuizAnswerReviewDto

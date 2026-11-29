@@ -170,6 +170,8 @@ export default function Dashboard() {
         stars={progress.stars}
         name={progress.name}
         avatar={progress.avatarUrl}
+        levelTarget={levelTarget}
+        levelPercentage={levelPercentage}
       />
 
       <AmbientParticles />

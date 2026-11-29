@@ -1,8 +1,10 @@
 {
   "ExpandedNodes": [
     "",
-    "\\WorldExplorer"
+    "\\WorldExplorer",
+    "\\WorldExplorer\\Controllers",
+    "\\WorldExplorer\\Services"
   ],
-  "SelectedNode": "\\WorldExplorer\\Controllers",
+  "SelectedNode": "\\WorldExplorer\\Services\\QuizConfigService.cs",
   "PreviewInSolutionExplorer": false
 }

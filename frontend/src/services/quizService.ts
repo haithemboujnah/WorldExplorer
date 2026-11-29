@@ -7,10 +7,15 @@ export const quizService = {
     return data;
   },
 
-  async submit(countryId: number, answers: QuizAnswer[]): Promise<QuizResult> {
+  async submit(
+    countryId: number,
+    answers: QuizAnswer[],
+    timeSpentSeconds: number
+  ): Promise<QuizResult> {
     const { data } = await api.post<QuizResult>('/quiz/submit', {
       countryId,
       answers,
+      timeSpentSeconds,
     });
     return data;
   },

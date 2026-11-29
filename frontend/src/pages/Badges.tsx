@@ -64,7 +64,10 @@ export default function BadgesPage() {
           </button>
           <div className="flex-1">
             <p className="text-xs text-slate-400">Mes accomplissements</p>
-            <h1 className="text-lg font-bold text-white">🏆 Mes Badges</h1>
+            <h1 className="text-lg font-bold text-white flex items-center gap-2">
+              <Trophy size={20} className="text-amber-400" />
+              Mes Badges
+            </h1>
           </div>
           <div className="text-right">
             <p className="text-xs text-slate-400">Débloqués</p>

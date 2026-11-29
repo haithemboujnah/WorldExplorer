@@ -18,24 +18,26 @@ public class QuizController : ControllerBase
     private readonly ApplicationDbContext _db;
     private readonly UserManager<User> _userManager;
     private readonly IBadgeService _badgeService;
+    private readonly IQuizConfigService _quizConfig;
 
-    public QuizController(ApplicationDbContext db, UserManager<User> userManager, IBadgeService badgeService)
+    public QuizController(
+        ApplicationDbContext db,
+        UserManager<User> userManager,
+        IBadgeService badgeService,
+        IQuizConfigService quizConfig)
     {
         _db = db;
         _userManager = userManager;
         _badgeService = badgeService;
+        _quizConfig = quizConfig;
     }
 
     private int GetUserId() =>
         int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)
                   ?? User.FindFirstValue("sub")!);
 
-    private const int RequiredScore = 3;   // sur 5
-    private const int QuestionsPerQuiz = 5;
-
     // ==================================================
     // GET /api/quiz/start/{countryId}
-    // Renvoie 5 questions aléatoires (sans les réponses !)
     // ==================================================
     [HttpGet("start/{countryId:int}")]
     public async Task<ActionResult<QuizStartDto>> Start(int countryId)
@@ -47,59 +49,55 @@ public class QuizController : ControllerBase
         var country = await _db.Countries.FindAsync(countryId);
         if (country == null) return NotFound(new { message = "Pays introuvable" });
 
+        // 🔒 Vérification voisin (fonctionnalité #6)
         bool isOrigin = user.OriginCountryId == countryId;
-
         if (!isOrigin)
         {
-            // Le pays est-il déjà débloqué ? (on peut rejouer le quiz)
             var alreadyUnlocked = await _db.UserCountryProgress
                 .AnyAsync(p => p.UserId == userId && p.CountryId == countryId && p.IsUnlocked);
 
             if (!alreadyUnlocked)
             {
-                // Le pays est-il voisin d'un pays déjà débloqué ?
-                // Liste des pays débloqués (origine + progressions)
-                var unlockedCountryIds = await _db.UserCountryProgress
+                var unlockedIds = await _db.UserCountryProgress
                     .Where(p => p.UserId == userId && p.IsUnlocked)
                     .Select(p => p.CountryId)
                     .ToListAsync();
+                if (user.OriginCountryId.HasValue) unlockedIds.Add(user.OriginCountryId.Value);
 
-                if (user.OriginCountryId.HasValue)
-                    unlockedCountryIds.Add(user.OriginCountryId.Value);
+                var isNeighbor = await _db.CountryNeighbors
+                    .AnyAsync(cn => unlockedIds.Contains(cn.CountryId) && cn.NeighborId == countryId);
 
-                // Vérifier si countryId est voisin d'au moins un pays débloqué
-                bool isNeighborOfUnlocked = await _db.CountryNeighbors
-                    .AnyAsync(cn =>
-                        unlockedCountryIds.Contains(cn.CountryId) &&
-                        cn.NeighborId == countryId);
-
-                if (!isNeighborOfUnlocked)
-                {
+                if (!isNeighbor)
                     return BadRequest(new
                     {
-                        message = $"🔒 {country.Name} n'est pas encore accessible. Explore d'abord ses pays voisins !",
-                        code = "NOT_NEIGHBOR",
-                        countryId = countryId
+                        message = $"🔒 {country.Name} n'est pas encore accessible.",
+                        code = "NOT_NEIGHBOR"
                     });
-                }
             }
         }
 
+        // ✅ Configuration selon le niveau
+        var config = _quizConfig.GetConfigForLevel(user.Level);
+
+        // Charger les questions (le nombre dépend du niveau)
         var questions = await _db.Questions
             .Where(q => q.CountryId == countryId)
             .OrderBy(q => Guid.NewGuid())
-            .Take(QuestionsPerQuiz)
+            .Take(config.QuestionCount)
             .ToListAsync();
 
-        if (questions.Count < QuestionsPerQuiz)
-            return BadRequest(new { message = "Pas assez de questions pour ce pays" });
+        if (questions.Count < config.QuestionCount)
+            return BadRequest(new { message = "Pas assez de questions pour ce pays." });
 
         return Ok(new QuizStartDto
         {
             CountryId = country.Id,
             CountryName = country.Name,
             CountryFlag = country.FlagUrl ?? "🌍",
-            RequiredScore = RequiredScore,
+            Level = user.Level,
+            RequiredScore = config.RequiredScore,
+            TotalSeconds = config.TotalSeconds,
+            BonusSeconds = config.BonusSeconds,
             Questions = questions.Select(q => new QuizQuestionDto
             {
                 Id = q.Id,
@@ -115,7 +113,6 @@ public class QuizController : ControllerBase
 
     // ==================================================
     // POST /api/quiz/submit
-    // Corrige, met à jour la progression, récompense
     // ==================================================
     [HttpPost("submit")]
     public async Task<ActionResult<QuizResultDto>> Submit([FromBody] QuizSubmitDto dto)
@@ -127,19 +124,22 @@ public class QuizController : ControllerBase
         var country = await _db.Countries.FindAsync(dto.CountryId);
         if (country == null) return NotFound();
 
-        // Charger les questions concernées
+        // ✅ Config selon le niveau
+        var config = _quizConfig.GetConfigForLevel(user.Level);
+
+        // Charger et corriger les questions
         var questionIds = dto.Answers.Select(a => a.QuestionId).ToList();
         var questions = await _db.Questions
             .Where(q => questionIds.Contains(q.Id))
             .ToListAsync();
 
-        // Corriger
         int score = 0;
         var review = new List<QuizAnswerReviewDto>();
         foreach (var ans in dto.Answers)
         {
             var q = questions.FirstOrDefault(x => x.Id == ans.QuestionId);
             if (q == null) continue;
+
             bool isCorrect = char.ToUpper(ans.SelectedOption) == char.ToUpper(q.CorrectOption);
             if (isCorrect) score++;
 
@@ -149,11 +149,26 @@ public class QuizController : ControllerBase
                 QuestionText = q.Text,
                 SelectedOption = ans.SelectedOption,
                 CorrectOption = q.CorrectOption,
-                IsCorrect = isCorrect
+                IsCorrect = isCorrect,
             });
         }
 
-        bool passed = score >= RequiredScore;
+        // ✅ Calcul étoiles
+        bool passed = score >= config.RequiredScore;
+        bool isTimedOut = dto.TimeSpentSeconds > config.TotalSeconds;
+        int starsEarned = 0;
+
+        if (passed && !isTimedOut)
+        {
+            if (dto.TimeSpentSeconds <= config.BonusSeconds)
+                starsEarned = 3;   // rapide
+            else
+                starsEarned = 2;   // dans les temps
+        }
+        else if (passed && isTimedOut)
+        {
+            starsEarned = 1;       // temps dépassé mais réussi (mode extra)
+        }
 
         // Progression
         var progress = await _db.UserCountryProgress
@@ -170,9 +185,12 @@ public class QuizController : ControllerBase
         }
 
         progress.AttemptsCount++;
+        progress.LastQuizTotal = dto.Answers.Count;       // 5, 6, 7... selon le niveau
+        progress.LastStarsEarned = starsEarned;           // 0, 1, 2, 3
+        progress.LastTimeSpentSeconds = dto.TimeSpentSeconds;
+        progress.BestStarsEarned = Math.Max(progress.BestStarsEarned, starsEarned);
 
         int pointsEarned = 0;
-        int starsEarned = 0;
         CollectibleDto? rewardItem = null;
         bool countryUnlocked = false;
 
@@ -186,11 +204,12 @@ public class QuizController : ControllerBase
                 progress.UnlockedAt = DateTime.UtcNow;
                 countryUnlocked = true;
 
-                // Récompenses de déblocage
-                pointsEarned = 50 + score * 10;   // 80 pts si 5/5
-                starsEarned = score == 5 ? 2 : 1;
+                // Récompenses : points + étoiles basés sur les ⭐ obtenues
+                pointsEarned = 50 + score * 10 + starsEarned * 15;
+                user.Points += pointsEarned;
+                user.Stars += starsEarned;
 
-                // Débloque un objet aléatoire du pays
+                // Objet
                 var collectible = await _db.CollectibleItems
                     .Where(ci => ci.CountryId == dto.CountryId)
                     .OrderBy(ci => Guid.NewGuid())
@@ -198,10 +217,10 @@ public class QuizController : ControllerBase
 
                 if (collectible != null)
                 {
-                    bool alreadyOwned = await _db.UserCollections
+                    bool owned = await _db.UserCollections
                         .AnyAsync(c => c.UserId == userId && c.ItemId == collectible.Id);
 
-                    if (!alreadyOwned)
+                    if (!owned)
                     {
                         _db.UserCollections.Add(new UserCollection
                         {
@@ -223,24 +242,23 @@ public class QuizController : ControllerBase
                     }
                 }
 
-                user.Points += pointsEarned;
-                user.Stars += starsEarned;
-
-                // Level up tous les 100 pts par niveau
+                // Level up
                 int newLevel = (user.Points / 100) + 1;
                 if (newLevel > user.Level) user.Level = newLevel;
             }
             else
             {
-                // Déjà débloqué → petite récompense
-                pointsEarned = 10;
+                // Déjà débloqué : petite récompense
+                pointsEarned = 10 + starsEarned * 5;
                 user.Points += pointsEarned;
+                user.Stars += starsEarned;
             }
         }
 
         await _db.SaveChangesAsync();
         await _userManager.UpdateAsync(user);
 
+        // Badges
         var newBadges = await _badgeService.CheckAndAwardBadgesAsync(userId);
 
         return Ok(new QuizResultDto
@@ -248,16 +266,19 @@ public class QuizController : ControllerBase
             Passed = passed,
             Score = score,
             Total = dto.Answers.Count,
-            RequiredScore = RequiredScore,
+            RequiredScore = config.RequiredScore,
             CountryUnlocked = countryUnlocked,
             PointsEarned = pointsEarned,
             StarsEarned = starsEarned,
+            TimeSpentSeconds = dto.TimeSpentSeconds,
+            TimeAllowedSeconds = config.TotalSeconds,
+            IsTimedOut = isTimedOut,
             RewardItem = rewardItem,
             Message = passed
                 ? countryUnlocked
-                    ? $"🎉 Félicitations ! Tu as débloqué {country.Name} !"
-                    : $"✅ Bravo ! Score : {score}/{dto.Answers.Count}"
-                : $"😅 Il te faut au moins {RequiredScore}/{dto.Answers.Count}. Score : {score}/{dto.Answers.Count}",
+                    ? $"🎉 {country.Name} débloqué ! {new string('⭐', starsEarned)}"
+                    : $"✅ Score : {score}/{dto.Answers.Count} {new string('⭐', starsEarned)}"
+                : $"😅 Il te faut {config.RequiredScore}/{dto.Answers.Count}. Score : {score}/{dto.Answers.Count}",
             Review = review,
             NewBadges = newBadges.Select(b => new NewBadgeDto
             {

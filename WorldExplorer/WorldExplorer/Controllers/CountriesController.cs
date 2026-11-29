@@ -131,7 +131,9 @@ public class CountriesController : ControllerBase
             Id = country.Id,
             Name = country.Name,
             Code = country.Code,
+            Code2 = country.Code2,                        // ✅
             FlagUrl = country.FlagUrl ?? "",
+            FlagImageUrl = country.FlagImageUrl,          // ✅
             Capital = country.Capital,
             Language = country.Language,
             Currency = country.Currency,
@@ -142,6 +144,17 @@ public class CountriesController : ControllerBase
             Description = country.Description,
             Latitude = country.Latitude,
             Longitude = country.Longitude,
+
+            // ✅ NOUVEAUX CHAMPS
+            Area = country.Area,
+            Population = country.Population,
+            Localization = country.Localization,
+            Culture = country.Culture,
+            Gastronomy = country.Gastronomy,
+            FaunaFlora = country.FaunaFlora,
+            FunFacts = string.IsNullOrWhiteSpace(country.FunFacts)
+                ? new List<string>()
+                : country.FunFacts.Split("||", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList(),
             Collectibles = country.Collectibles.Select(ci => new CollectibleDto
             {
                 Id = ci.Id,

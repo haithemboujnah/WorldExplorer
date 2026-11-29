@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import type { RecentCountry } from '../../types/progress';
+import { PartyPopper } from 'lucide-react';
 
 interface Props {
   countries: RecentCountry[];
@@ -17,8 +18,9 @@ export default function RecentCountriesGrid({ countries }: Props) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.4 }}
     >
-      <h2 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-3">
-        🎉 Derniers pays débloqués
+      <h2 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2">
+        <PartyPopper size={17} className="text-amber-400" />
+        Derniers pays débloqués
       </h2>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
         {countries.map((c, i) => (

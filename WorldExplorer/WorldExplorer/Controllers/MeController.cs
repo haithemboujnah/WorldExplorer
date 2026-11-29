@@ -387,10 +387,10 @@ public class MeController : ControllerBase
         var quizPerfect = progresses.Count(p => p.BestQuizScore == 5);
 
         // ---- Historique quiz (simulé à partir des progressions) ----
-        // ⚠️ On n'a pas de table QuizAttempt, donc on reconstruit grossièrement
+        // On n'a pas de table QuizAttempt, donc on reconstruit grossièrement
         var recentQuizzes = progresses
-            .Where(p => p.UnlockedAt != null)
-            .OrderByDescending(p => p.UnlockedAt)
+            .Where(p => p.AttemptsCount > 0)   // inclure aussi les quiz échoués
+            .OrderByDescending(p => p.UnlockedAt ?? DateTime.MinValue)
             .Take(10)
             .Select(p =>
             {
@@ -401,9 +401,11 @@ public class MeController : ControllerBase
                     CountryName = country?.Name ?? "?",
                     CountryFlag = country?.FlagUrl ?? "🌍",
                     Score = p.BestQuizScore,
-                    Total = 5,
+                    Total = p.LastQuizTotal > 0 ? p.LastQuizTotal : 5,   // ✅ fallback
                     Passed = p.IsUnlocked,
                     Date = p.UnlockedAt ?? DateTime.UtcNow,
+                    StarsEarned = p.LastStarsEarned,                     // ✅
+                    TimeSpentSeconds = p.LastTimeSpentSeconds,           // ✅
                 };
             })
             .ToList();

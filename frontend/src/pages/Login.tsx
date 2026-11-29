@@ -6,6 +6,15 @@ import AuthLayout from '../components/auth/AuthLayout';
 import PasswordInput from '../components/auth/PasswordInput';
 import { authService } from '../services/authService';
 import { useAuth } from '../context/AuthContext';
+import {
+  Mail,
+  Lock,
+  Rocket,
+  AlertTriangle,
+  Loader2,
+  CheckCircle,
+  UserPlus,
+} from 'lucide-react';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -53,7 +62,10 @@ export default function Login() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <label className="block text-sm font-medium text-slate-300 mb-2">📧 Email</label>
+          <label className="flex items-center gap-2 text-sm font-medium text-slate-300 mb-2">
+            <Mail size={16} className="text-cyan-400" />
+            Email
+          </label>
           <input
             type="email"
             value={email}
@@ -69,7 +81,10 @@ export default function Login() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.15 }}
         >
-          <label className="block text-sm font-medium text-slate-300 mb-2">🔒 Mot de passe</label>
+          <label className="flex items-center gap-2 text-sm font-medium text-slate-300 mb-2">
+            <Lock size={16} className="text-cyan-400" />
+            Mot de passe
+          </label>
           <PasswordInput value={password} onChange={setPassword} />
         </motion.div>
 
@@ -80,7 +95,10 @@ export default function Login() {
             transition={{ duration: 0.4 }}
             className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-xl px-4 py-3"
           >
-            ⚠️ {error}
+            <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-xl px-4 py-3">
+              <AlertTriangle size={18} />
+              {error}
+            </div>
           </motion.div>
         )}
 
@@ -94,16 +112,19 @@ export default function Login() {
           <span className="relative z-10 flex items-center justify-center gap-2">
             {loading ? (
               <>
-                <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
+                <Loader2 size={20} className="animate-spin" />
                 Connexion...
               </>
             ) : success ? (
-              '✅ Bienvenue !'
+              <>
+                <CheckCircle size={20} />
+                Bienvenue !
+              </>
             ) : (
-              <>🚀 Décoller !</>
+              <>
+                <Rocket size={20} />
+                Décoller !
+              </>
             )}
           </span>
         </motion.button>
@@ -117,8 +138,9 @@ export default function Login() {
           Pas encore d'aventure ?{' '}
           <Link
             to="/signup"
-            className="text-cyan-400 font-semibold hover:text-cyan-300 transition-colors underline-offset-4 hover:underline"
+            className="inline-flex items-center gap-1 text-cyan-400 font-semibold hover:text-cyan-300 transition-colors underline-offset-4 hover:underline"
           >
+            <UserPlus size={15} />
             Créer un compte
           </Link>
         </motion.p>

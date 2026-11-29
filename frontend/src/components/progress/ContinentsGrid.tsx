@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import type { ContinentProgress } from '../../types/progress';
+import { Globe2 } from 'lucide-react';
 
 interface Props {
   continents: ContinentProgress[];
@@ -22,7 +23,8 @@ export default function ContinentsGrid({ continents }: Props) {
       transition={{ delay: 0.15 }}
     >
       <h2 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2">
-        🗺️ Continents explorés
+        <Globe2 size={17} className="text-emerald-400" />
+        Continents explorés
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {continents.map((c, i) => {

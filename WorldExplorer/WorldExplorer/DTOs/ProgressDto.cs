@@ -46,6 +46,8 @@ public class QuizHistoryDto
     public int Total { get; set; }
     public bool Passed { get; set; }
     public DateTime Date { get; set; }
+    public int StarsEarned { get; set; }
+    public int TimeSpentSeconds { get; set; }
 }
 
 public class RecentCountryDto

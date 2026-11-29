@@ -15,6 +15,8 @@ export interface QuizHistory {
   total: number;
   passed: boolean;
   date: string;
+  starsEarned: number;      // ✅ 0-3
+  timeSpentSeconds: number; // ✅
 }
 
 export interface RecentCountry {

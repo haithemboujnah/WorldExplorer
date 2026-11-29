@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Star, Gem, Sparkles, LogOut } from 'lucide-react';
+import { Star, Gem, Sparkles, LogOut, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
@@ -9,6 +9,8 @@ interface Props {
   stars: number;
   name: string;
   avatar: string;
+  levelTarget: number;
+  levelPercentage: number;
 }
 
 export default function DashboardHeader({
@@ -17,6 +19,8 @@ export default function DashboardHeader({
   stars,
   name,
   avatar,
+  levelTarget,
+  levelPercentage,
 }: Props) {
   const { logout } = useAuth();
   const navigate = useNavigate();   // ✅ DÉPLACÉ ICI (dans le composant)
@@ -60,7 +64,39 @@ export default function DashboardHeader({
 
         {/* Stats */}
         <div className="flex items-center gap-2 sm:gap-4">
-          <StatPill icon={Star} label="Niveau" value={level} color="amber" />
+          {/* Compact level progress */}
+          <div className="hidden sm:flex flex-col gap-1 min-w-[100px]">
+            <div className="px-1">
+              <div className="flex justify-between items-center text-[10px] text-slate-400 mb-1">
+                <span className="flex items-center gap-1">
+                  Niveau {level}
+                  <ArrowRight size={10} />
+                  {level + 1}
+                  <span className="text-amber-400 font-semibold">
+                    ({levelPercentage.toFixed(0)}%)
+                  </span>
+                </span>
+              </div>
+
+              <div className="h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${levelPercentage}%` }}
+                  transition={{ duration: 0.8 }}
+                  className="h-full rounded-full bg-gradient-to-r from-amber-400 to-yellow-300"
+                />
+              </div>
+            </div>
+          </div>
+          <div className="hidden sm:flex flex-col gap-1 min-w-[100px]">
+            <StatPill
+              icon={Star}
+              label="Niveau"
+              value={level}
+              color="amber"
+            />
+          </div>
+
           <StatPill icon={Gem} label="Points" value={points} color="cyan" />
           <StatPill icon={Sparkles} label="Étoiles" value={stars} color="indigo" />
 

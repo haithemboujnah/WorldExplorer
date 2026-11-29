@@ -279,6 +279,9 @@ namespace WorldExplorer.Data.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<long?>("Area")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("Capital")
                         .HasColumnType("longtext");
 
@@ -286,8 +289,15 @@ namespace WorldExplorer.Data.Migrations
                         .IsRequired()
                         .HasColumnType("varchar(255)");
 
+                    b.Property<string>("Code2")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
                     b.Property<int>("ContinentId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Culture")
+                        .HasColumnType("longtext");
 
                     b.Property<string>("Currency")
                         .HasColumnType("longtext");
@@ -295,7 +305,19 @@ namespace WorldExplorer.Data.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("longtext");
 
+                    b.Property<string>("FaunaFlora")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("FlagImageUrl")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("FlagUrl")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("FunFacts")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Gastronomy")
                         .HasColumnType("longtext");
 
                     b.Property<string>("GeoJson")
@@ -310,12 +332,18 @@ namespace WorldExplorer.Data.Migrations
                     b.Property<double?>("Latitude")
                         .HasColumnType("double");
 
+                    b.Property<string>("Localization")
+                        .HasColumnType("longtext");
+
                     b.Property<double?>("Longitude")
                         .HasColumnType("double");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("longtext");
+
+                    b.Property<long?>("Population")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
 
@@ -593,11 +621,23 @@ namespace WorldExplorer.Data.Migrations
                     b.Property<int>("BestQuizScore")
                         .HasColumnType("int");
 
+                    b.Property<int>("BestStarsEarned")
+                        .HasColumnType("int");
+
                     b.Property<int>("CountryId")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsUnlocked")
                         .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("LastQuizTotal")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LastStarsEarned")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LastTimeSpentSeconds")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("UnlockedAt")
                         .HasColumnType("datetime(6)");

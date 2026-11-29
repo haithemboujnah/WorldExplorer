@@ -342,3 +342,37 @@ body {
 .avatar-3d-marker canvas {
   pointer-events: none !important;
 }
+
+/* ========== PLEIN ÉCRAN CARTE ========== */
+body.map-fullscreen {
+  overflow: hidden;
+}
+
+/* Supprime les arrondis en plein écran */
+.fixed.inset-0 .leaflet-container {
+  border-radius: 0 !important;
+}
+
+/* Animation d'entrée */
+@keyframes fullscreen-enter {
+  from { opacity: 0; transform: scale(0.98); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.fixed.inset-0 {
+  animation: fullscreen-enter 0.3s ease-out;
+}
+
+/* Avatar 3D marker */
+.avatar-3d-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+.map-fullscreen {
+  overflow: hidden !important;
+}
+
+.map-fullscreen .leaflet-container {
+  width: 100% !important;
+  height: 100% !important;
+}

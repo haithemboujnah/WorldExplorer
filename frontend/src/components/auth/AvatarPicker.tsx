@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { AVATARS } from '../../utils/constants';
+import { UserRound } from 'lucide-react';
 
 interface Props {
   selected: string;
@@ -9,8 +10,9 @@ interface Props {
 export default function AvatarPicker({ selected, onSelect }: Props) {
   return (
     <div>
-      <label className="block text-sm font-medium text-slate-300 mb-3">
-        🎭 Choisis ton avatar
+      <label className="block text-sm font-medium text-slate-300 mb-3 flex items-center gap-2">
+        <UserRound size={16} className="text-violet-400" />
+        Choisis ton avatar
       </label>
       <div className="grid grid-cols-5 gap-2">
         {AVATARS.map((a, i) => (
