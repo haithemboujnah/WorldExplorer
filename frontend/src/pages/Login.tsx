@@ -42,7 +42,8 @@ export default function Login() {
         colors: ['#4F46E5', '#06B6D4', '#F59E0B', '#EC4899'],
       });
 
-      setTimeout(() => navigate('/map'), 800);
+        // ✅ Admin → espace admin, enfant → tableau de bord
+        setTimeout(() => navigate(data.user.role === 'Administrateur' ? '/admin' : '/dashboard'), 800);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Identifiants incorrects.');
     } finally {

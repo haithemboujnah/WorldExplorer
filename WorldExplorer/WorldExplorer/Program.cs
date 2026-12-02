@@ -108,7 +108,8 @@ using (var scope = app.Services.CreateScope())
     var userManager = services.GetRequiredService<UserManager<User>>();
     var db = services.GetRequiredService<ApplicationDbContext>();
     var config = services.GetRequiredService<IConfiguration>();
-
+  //  db.Database.EnsureDeleted();
+   // db.Database.EnsureCreated();  // ⚠️ TEMPORAIRE : crée les tables
     // ===== 1. Rôles =====
     foreach (var roleName in new[] { "Enfant", "Administrateur" })
         if (!await roleManager.RoleExistsAsync(roleName))
@@ -160,6 +161,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseCors("ReactDev");
 app.UseAuthentication();
 app.UseAuthorization();
