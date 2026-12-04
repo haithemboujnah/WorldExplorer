@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "dvIzHo2Ppag=",
+  "dgSpecHash": "9xbd4tDTw08=",
   "success": true,
-  "projectFilePath": "C:\\Users\\haith\\Desktop\\New folder\\world-explorer\\WorldExplorer\\WorldExplorer\\WorldExplorer.csproj",
+  "projectFilePath": "C:\\Users\\haith\\Desktop\\world-explorer\\WorldExplorer\\WorldExplorer.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\haith\\.nuget\\packages\\humanizer.core\\2.14.1\\humanizer.core.2.14.1.nupkg.sha512",
     "C:\\Users\\haith\\.nuget\\packages\\microsoft.aspnetcore.app.internal.assets\\10.0.15\\microsoft.aspnetcore.app.internal.assets.10.0.15.nupkg.sha512",

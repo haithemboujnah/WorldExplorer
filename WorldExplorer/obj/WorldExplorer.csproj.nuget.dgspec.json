@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\haith\\Desktop\\New folder\\world-explorer\\WorldExplorer\\WorldExplorer\\WorldExplorer.csproj": {}
+    "C:\\Users\\haith\\Desktop\\world-explorer\\WorldExplorer\\WorldExplorer.csproj": {}
   },
   "projects": {
-    "C:\\Users\\haith\\Desktop\\New folder\\world-explorer\\WorldExplorer\\WorldExplorer\\WorldExplorer.csproj": {
+    "C:\\Users\\haith\\Desktop\\world-explorer\\WorldExplorer\\WorldExplorer.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\haith\\Desktop\\New folder\\world-explorer\\WorldExplorer\\WorldExplorer\\WorldExplorer.csproj",
+        "projectUniqueName": "C:\\Users\\haith\\Desktop\\world-explorer\\WorldExplorer\\WorldExplorer.csproj",
         "projectName": "WorldExplorer",
-        "projectPath": "C:\\Users\\haith\\Desktop\\New folder\\world-explorer\\WorldExplorer\\WorldExplorer\\WorldExplorer.csproj",
+        "projectPath": "C:\\Users\\haith\\Desktop\\world-explorer\\WorldExplorer\\WorldExplorer.csproj",
         "packagesPath": "C:\\Users\\haith\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\haith\\Desktop\\New folder\\world-explorer\\WorldExplorer\\WorldExplorer\\obj\\",
+        "outputPath": "C:\\Users\\haith\\Desktop\\world-explorer\\WorldExplorer\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
