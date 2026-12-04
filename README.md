@@ -210,7 +210,7 @@ http://localhost:5173
 ## 📸 Screenshots
 
 ### 📊 Children's Dashboard
-![Children's Dashboard](./Frontend/screenshots/enfant.png)
+![Children's Dashboard](./frontend/screenshots/enfant.png)
 
 ---
 
